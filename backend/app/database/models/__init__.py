@@ -1,0 +1,91 @@
+from app.database.models.case import (
+    Case,
+    CaseAssignment,
+    CaseOwner,
+    CasePriority,
+    CaseStatus,
+    CaseTimeline,
+)
+from app.database.models.consent import (
+    AccessAuditLog,
+    ConsentHistory,
+    ConsentPermission,
+    ConsentRecord,
+    ConsentScope,
+    ConsentStatus,
+)
+from app.database.models.handoff import (
+    Appointment,
+    AppointmentStatus,
+    Handoff,
+    HandoffStatus,
+)
+from app.database.models.story import (
+    CaseVideo,
+    SummaryDocument,
+    SummaryStatus,
+    Transcript,
+)
+from app.database.models.swarm import (
+    Swarm,
+    SwarmActivity,
+    SwarmMember,
+    SwarmStatus,
+    SwarmTask,
+    SwarmTaskStatus,
+)
+from app.database.models.user import (
+    Department,
+    Staff,
+    Student,
+    SupportTeam,
+    User,
+    UserRole,
+)
+from app.database.models.workflow import (
+    CrisisFlag,
+    CrisisFlagStatus,
+    Notification,
+    ProgressEvent,
+    ProgressStage,
+)
+
+__all__ = [
+    "User",
+    "UserRole",
+    "Department",
+    "Student",
+    "Staff",
+    "SupportTeam",
+    "Case",
+    "CaseStatus",
+    "CasePriority",
+    "CaseOwner",
+    "CaseAssignment",
+    "CaseTimeline",
+    "CaseVideo",
+    "Transcript",
+    "SummaryDocument",
+    "SummaryStatus",
+    "ConsentRecord",
+    "ConsentPermission",
+    "ConsentHistory",
+    "ConsentScope",
+    "ConsentStatus",
+    "AccessAuditLog",
+    "Appointment",
+    "AppointmentStatus",
+    "Handoff",
+    "HandoffStatus",
+    "Swarm",
+    "SwarmStatus",
+    "SwarmMember",
+    "SwarmTask",
+    "SwarmTaskStatus",
+    "SwarmActivity",
+    "ProgressEvent",
+    "ProgressStage",
+    "Notification",
+    "CrisisFlag",
+    "CrisisFlagStatus",
+]
