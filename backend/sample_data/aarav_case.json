@@ -1,0 +1,116 @@
+{
+  "case": {
+    "id": "96c3d4d7-8ad0-492d-9f46-534eb2f59dfe",
+    "case_number": "OS-2026-AARAV1",
+    "title": "Housing, financial, and wellbeing support",
+    "priority": "high",
+    "status": "in_progress",
+    "current_stage": "Swarm Active",
+    "student": {
+      "id": "62c15c13-bfa2-4e17-90e0-a151b7109fa8",
+      "name": "Aarav Sharma",
+      "email": "aarav.student@onestory.edu"
+    },
+    "primary_owner": {
+      "id": "10e57e63-0c37-43bf-abc8-52de68a81dab",
+      "name": "Olivia Vance",
+      "email": "olivia.owner@onestory.edu"
+    }
+  },
+  "routing_recommendation": {
+    "case_id": "96c3d4d7-8ad0-492d-9f46-534eb2f59dfe",
+    "case_number": "OS-2026-AARAV1",
+    "recommended_departments": [
+      {
+        "department_id": "0eddb335-e012-45b9-b92c-a484c1ae2382",
+        "department_code": "COUN",
+        "department_name": "Counselling",
+        "matched_needs": [
+          "anxiety",
+          "counselling",
+          "wellbeing",
+          "overwhelm",
+          "sleep"
+        ],
+        "reason": "Emotional wellbeing or mental health support needs detected.",
+        "confidence": 0.99
+      },
+      {
+        "department_id": "4bf90da5-4e45-4983-8413-adeaad5c5d57",
+        "department_code": "FINA",
+        "department_name": "Financial Aid",
+        "matched_needs": [
+          "rent",
+          "financial",
+          "job",
+          "afford"
+        ],
+        "reason": "Financial hardship, bursary, or living-cost support needs detected.",
+        "confidence": 0.98
+      },
+      {
+        "department_id": "61ffda96-baa5-4fd4-9cf6-7bfb6a111d32",
+        "department_code": "ACCOM",
+        "department_name": "Accommodation Services",
+        "matched_needs": [
+          "housing",
+          "accommodation",
+          "dorm"
+        ],
+        "reason": "Housing, accommodation, or living-safety support needs detected.",
+        "confidence": 0.86
+      },
+      {
+        "department_id": "aff7e83e-0c0f-4c98-b113-e493e17ce18d",
+        "department_code": "ACAD",
+        "department_name": "Academic Advising",
+        "matched_needs": [
+          "deadline",
+          "coursework",
+          "falling behind"
+        ],
+        "reason": "Academic adjustments, extensions, or coursework support needs detected.",
+        "confidence": 0.86
+      }
+    ],
+    "swarm_suggested": true,
+    "suggestion_reason": "4 support departments matched (Counselling, Financial Aid, Accommodation Services, Academic Advising). A shared Case Swarm is recommended (threshold: 3+ teams)."
+  },
+  "demo_credentials": [
+    {
+      "role": "student (Aarav)",
+      "email": "aarav.student@onestory.edu",
+      "password": "DemoPass123!"
+    },
+    {
+      "role": "student (Maya)",
+      "email": "maya.student@onestory.edu",
+      "password": "DemoPass123!"
+    },
+    {
+      "role": "case_owner",
+      "email": "olivia.owner@onestory.edu",
+      "password": "DemoPass123!"
+    },
+    {
+      "role": "referrer",
+      "email": "rita.referrer@onestory.edu",
+      "password": "DemoPass123!"
+    },
+    {
+      "role": "support_team (COUN)",
+      "email": "coun.lead@onestory.edu",
+      "password": "DemoPass123!"
+    },
+    {
+      "role": "support_team (FINA)",
+      "email": "finaid.lead@onestory.edu",
+      "password": "DemoPass123!"
+    },
+    {
+      "role": "support_team (ACCOM)",
+      "email": "housing.lead@onestory.edu",
+      "password": "DemoPass123!"
+    }
+  ]
+}
