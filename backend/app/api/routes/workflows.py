@@ -9,6 +9,7 @@ from app.core.permissions import get_current_user, require_roles
 from app.database.connection import get_db
 from app.database.models.consent import ConsentScope
 from app.database.models.user import Department, User, UserRole
+from app.database.models.workflow import CrisisFlag, ProgressStage
 from app.integrations.calendar.mock import MockCalendarProvider
 from app.schemas.handoff import (
     AppointmentCreateRequest,
@@ -20,6 +21,7 @@ from app.schemas.workflow import (
     CrisisFlagResponse,
     CrisisReviewRequest,
     NotificationResponse,
+    ProgressStageStatus,
     ProgressTrackerResponse,
 )
 from app.services.case_service import case_service
@@ -31,6 +33,19 @@ from app.services.progress_service import progress_service
 
 router = APIRouter(tags=["Progress, Notifications, Crisis & Departments"])
 calendar_provider = MockCalendarProvider()
+
+# Single source of truth for the progress tracker: the stage constants themselves.
+STAGE_ORDER = [
+    ProgressStage.CASE_OPENED,
+    ProgressStage.STORY_SUBMITTED,
+    ProgressStage.CONSENT_CONFIRMED,
+    ProgressStage.SUMMARY_APPROVED,
+    ProgressStage.HANDOFF_INITIATED,
+    ProgressStage.HANDOFF_ACCEPTED,
+    ProgressStage.SUPPORT_UNDERWAY,
+    ProgressStage.SWARM_ACTIVE,
+    ProgressStage.CASE_CLOSED,
+]
 
 
 @router.get("/cases/{case_id}/progress", response_model=ProgressTrackerResponse)
@@ -49,20 +64,9 @@ def get_progress(
         resource_id=case.id,
     )
     events = progress_service.get_progress_history(db, case, current_user)
-    ordered_stages = [
-        "Case Opened",
-        "Story Submitted",
-        "Consent Confirmed",
-        "Summary Approved",
-        "Handoff Initiated",
-        "Handoff Accepted",
-        "Support Underway",
-        "Swarm Active",
-        "Case Closed",
-    ]
     seen = {e.stage for e in events}
-    completed = len([s for s in ordered_stages if s in seen])
-    total = len(ordered_stages)
+    completed = len([s for s in STAGE_ORDER if s in seen])
+    total = len(STAGE_ORDER)
     pct = round((completed / total) * 100.0, 2) if total else 0.0
     return ProgressTrackerResponse(
         case_id=case.id,
@@ -72,6 +76,7 @@ def get_progress(
         progress_percentage=pct,
         completed_stages=completed,
         total_stages=total,
+        stages=[ProgressStageStatus(stage=s, completed=s in seen) for s in STAGE_ORDER],
         events=events,
     )
 
@@ -101,7 +106,15 @@ def list_crisis_flags(
     ),
     db: Session = Depends(get_db),
 ):
-    case_service.get_case_or_404(db, case_id)
+    case = case_service.get_case_or_404(db, case_id)
+    consent_service.enforce_access(
+        db=db,
+        user=current_user,
+        case=case,
+        scope=ConsentScope.CASE_OVERVIEW,
+        resource_type="crisis_flags",
+        resource_id=case.id,
+    )
     return crisis_service.list_flags(db, case_id)
 
 
@@ -112,6 +125,18 @@ def review_crisis_flag(
     current_user: User = Depends(require_roles(UserRole.CASE_OWNER, UserRole.SUPPORT_TEAM)),
     db: Session = Depends(get_db),
 ):
+    flag = db.get(CrisisFlag, flag_id)
+    if not flag:
+        raise NotFoundError("Crisis flag not found")
+    case = case_service.get_case_or_404(db, flag.case_id)
+    consent_service.enforce_access(
+        db=db,
+        user=current_user,
+        case=case,
+        scope=ConsentScope.CASE_OVERVIEW,
+        resource_type="crisis_flag_review",
+        resource_id=flag.id,
+    )
     return crisis_service.review_flag(db, flag_id, current_user, payload.status, payload.review_notes)
 
 

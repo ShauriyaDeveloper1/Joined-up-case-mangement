@@ -23,3 +23,8 @@ uploads/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Frontend
+node_modules/
+dist/
+*.local

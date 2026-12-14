@@ -107,6 +107,19 @@ class CrisisService:
         flag.review_notes = review_notes
         flag.reviewed_at = datetime.now(timezone.utc)
 
+        # Once no flags on the case are pending, the case no longer reads as
+        # crisis-flagged (keeps badge counts honest).
+        still_pending = db.scalars(
+            select(CrisisFlag).where(
+                CrisisFlag.case_id == flag.case_id,
+                CrisisFlag.status == CrisisFlagStatus.PENDING_HUMAN_REVIEW,
+                CrisisFlag.id != flag.id,
+            )
+        ).first()
+        case = db.get(Case, flag.case_id)
+        if case and not still_pending:
+            case.is_crisis_flagged = False
+
         db.add(
             CaseTimeline(
                 case_id=flag.case_id,

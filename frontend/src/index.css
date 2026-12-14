@@ -1,0 +1,162 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  /* Whole-group fade for overlapping layers (backdrop + panel fade together) */
+  @keyframes fadeGroup {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  /* Same slide, no opacity of its own — so nested groups don't double-fade */
+  @keyframes slideOnly {
+    from {
+      transform: translateY(8px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    /* Nothing scrolls sideways (rule 14) */
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-paper text-ink;
+    overflow-x: clip;
+    font-size: 15px;
+    /* Long tokens wrap instead of forcing a horizontal scrollbar */
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-semibold;
+  }
+
+  /* Never remove the focus ring (rule 13): safety net for anything that
+     isn't a .btn / .input, which bring their own visible focus styles. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+  .input:focus-visible,
+  .btn:focus-visible {
+    outline: none;
+  }
+
+  /* Slashed zeros in codes (rule 8) */
+  .font-mono,
+  code,
+  kbd,
+  samp {
+    font-feature-settings: "zero" 1;
+    font-variant-numeric: slashed-zero;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-slate-300;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-[10px] border border-line bg-surface;
+  }
+  .input {
+    @apply min-h-[44px] w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:bg-paper;
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-medium text-muted;
+  }
+  /* Button text never wraps (rule 5) */
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-white hover:bg-primary-700 focus:ring-primary/25;
+  }
+  .btn-secondary {
+    @apply btn border border-line bg-surface text-ink hover:bg-paper focus:ring-line;
+  }
+  .btn-danger {
+    @apply btn bg-urgent text-white hover:bg-urgent-600 focus:ring-urgent/25;
+  }
+  .btn-ghost {
+    @apply btn text-muted hover:bg-paper hover:text-ink focus:ring-line;
+  }
+}
+
+@layer utilities {
+  /* Eased gradients: mask the end of a fade so it dissolves instead of
+     stopping on a hard line (rule 6) */
+  .fade-out-b {
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  }
+  .fade-out-t {
+    -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 55%, transparent 100%);
+  }
+  .fade-out-x {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2.5rem, #000 calc(100% - 2.5rem), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 2.5rem, #000 calc(100% - 2.5rem), transparent 100%);
+  }
+
+  /* Hanging quote marks (rule 20): the opening mark sits in the gutter,
+     outside the text column */
+  .hang-quote {
+    position: relative;
+    padding-left: 1.25em;
+  }
+  .hang-quote::before {
+    content: "\201C";
+    position: absolute;
+    left: 0;
+    top: -0.1em;
+    font-size: 1.75em;
+    line-height: 1;
+    opacity: 0.35;
+  }
+  .hang-quote::after {
+    content: "\201D";
+    margin-left: 0.12em;
+    opacity: 0.35;
+  }
+}

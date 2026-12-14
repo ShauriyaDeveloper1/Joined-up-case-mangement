@@ -30,6 +30,7 @@ def seed() -> None:
 
         demo_users = [
             ("maya.student@onestory.edu", "DemoPass123!", "Maya Lin", UserRole.STUDENT, None, "STU-2026-001"),
+            ("aarav.student@onestory.edu", "DemoPass123!", "Aarav Sharma", UserRole.STUDENT, None, "STU-2026-002"),
             ("olivia.owner@onestory.edu", "DemoPass123!", "Olivia Vance", UserRole.CASE_OWNER, None, "STF-OWN-001"),
             ("rita.referrer@onestory.edu", "DemoPass123!", "Rita Patel", UserRole.REFERRER, depts["ACAD"].id, "STF-REF-001"),
             ("coun.lead@onestory.edu", "DemoPass123!", "Dr. Marcus Cole", UserRole.SUPPORT_TEAM, depts["COUN"].id, "STF-COUN-001"),

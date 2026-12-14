@@ -48,7 +48,7 @@ CLIENT APPLICATIONS (Frontend / Mobile)
 - **`cases`** -> N:1 with `users` (`student_id`, `primary_owner_id`, `created_by_id`); 1:N with **`case_owners`** (ownership history), **`case_assignments`**, **`case_timeline`** (with `is_internal` flag hidden from students).
 - **`case_videos`** -> N:1 with `cases`; **`transcripts`** -> N:1 with `case_videos`; **`summary_documents`** -> N:1 with `transcripts` (requires student approval before sharing).
 - **`consent_records`** -> N:1 with `cases`; 1:N with **`consent_permissions`** (per-department, per-scope) and **`consent_history`**.
-- **`access_audit_logs`** -> records every restricted read/write attempt (`granted=True/False`).
+- **`access_audit_logs`** -> records consent-gated reads of case content (case, timeline, story, transcript, summary, handoffs, swarm, progress) with `granted=True/False`.
 - **`handoffs`** -> N:1 with `cases`, `departments`, and **`appointments`**.
 - **`swarms`** -> 1:1 with `cases` (no duplicate cases created); 1:N with **`swarm_members`**, **`swarm_tasks`**, **`swarm_activities`**.
 - **`progress_events`**, **`notifications`**, **`crisis_flags`** -> N:1 with `cases` / `users`.

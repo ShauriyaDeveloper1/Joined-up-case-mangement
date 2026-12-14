@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import ForbiddenError
 from app.core.permissions import get_current_user
 from app.database.connection import get_db
+from app.database.models.consent import ConsentScope
 from app.database.models.user import Department, User, UserRole
 from app.schemas.consent import (
     AccessAuditLogResponse,
@@ -37,8 +38,14 @@ def get_consents(
     db: Session = Depends(get_db),
 ):
     case = case_service.get_case_or_404(db, case_id)
-    if current_user.role == UserRole.STUDENT and case.student_id != current_user.id:
-        raise ForbiddenError("Cannot view another student's consent records")
+    consent_service.enforce_access(
+        db=db,
+        user=current_user,
+        case=case,
+        scope=ConsentScope.CASE_OVERVIEW,
+        resource_type="consent_record",
+        resource_id=case.id,
+    )
     return consent_service.list_consents(db, case.id)
 
 

@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     APP_NAME: str = "OneStory Case Management Backend"
     ENVIRONMENT: str = "development"
     DEBUG: bool = True
+    CORS_ORIGINS: List[str] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
 
     DATABASE_URL: str = "sqlite:///./onestory_dev.db"
 
@@ -42,6 +46,7 @@ class Settings(BaseSettings):
         "audio/x-wav",
         "audio/mp4",
         "audio/ogg",
+        "audio/webm",
         "audio/aac",
         "application/octet-stream",
     ]
