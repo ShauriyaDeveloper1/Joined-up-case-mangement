@@ -11,6 +11,7 @@ import {
   ErrorBanner,
   Field,
   Loading,
+  PageHeader,
   Modal,
   SectionTitle,
   Spinner,
@@ -161,24 +162,18 @@ export default function Departments() {
     <div className="space-y-5">
       <ErrorBanner error={q.error} onRetry={q.reload} />
 
-      <div>
-        <h2 className="text-xl font-semibold text-slate-900">Support departments</h2>
-        <p className="text-sm text-slate-500">
-          These are the teams a case can be handed off to, and the calendars you can book time
-          with.
-        </p>
-      </div>
+      <PageHeader title="Support departments" description="Find campus support teams and view their availability for appointments." />
 
       {q.loading ? (
         <Loading label="Loading departments…" />
       ) : list.length === 0 ? (
-        <EmptyState icon="" title="No departments configured" description="Run seed.py to load the demo departments." />
+        <EmptyState title="No departments available" description="Support teams will appear here once they are added to the workspace." />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {list.map((d) => (
             <Card key={d.id} className="flex flex-col p-5">
               <div className="flex items-start justify-between gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-xl font-bold text-brand-600">
+                <span className="inline-flex min-h-8 items-center rounded-lg bg-primary-50 px-2.5 font-mono text-xs font-medium text-primary">
                   {d.code}
                 </span>
                 <Badge tone={d.is_active ? "success" : "slate"}>
@@ -186,7 +181,7 @@ export default function Departments() {
                 </Badge>
               </div>
 
-              <h3 className="mt-3 text-sm font-semibold text-slate-900">{d.name}</h3>
+              <h2 className="mt-3 font-sans text-base font-semibold text-ink">{d.name}</h2>
               <p className="mt-1.5 flex-1 text-xs leading-relaxed text-slate-500">
                 {d.description || "No description provided."}
               </p>

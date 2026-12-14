@@ -61,7 +61,7 @@ function CreateHandoffModal({ open, onClose, caseId, departments, onCreated }) {
       open={open}
       onClose={onClose}
       title="Propose a warm handoff"
-      subtitle="Handoffs carry an approved summary snapshot so the receiving team starts informed."
+      subtitle="Send the receiving team the approved summary with this referral."
       footer={
         <>
           <button type="button" className="btn-secondary" onClick={onClose}>
@@ -161,7 +161,7 @@ function RejectModal({ open, onClose, onConfirm, busy }) {
       open={open}
       onClose={onClose}
       title="Reject this handoff"
-      subtitle="Tell the referring team why — it goes straight back to the timeline."
+      subtitle="The reason will be recorded in the case timeline for the referring team."
       footer={
         <>
           <button type="button" className="btn-secondary" onClick={onClose}>
@@ -226,7 +226,7 @@ export default function HandoffTab({ caseData, refreshCase, isStudent, isCaseOwn
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Warm handoffs</h2>
+          <h2 className="font-sans text-base font-semibold text-ink">Case handoffs</h2>
           <p className="text-sm text-slate-500">
             Every handoff has a 48-hour clock. Overdue ones escalate automatically.
           </p>
@@ -361,7 +361,7 @@ export default function HandoffTab({ caseData, refreshCase, isStudent, isCaseOwn
         </div>
       )}
 
-      <SectionTitle title="How a warm handoff flows" />
+      <SectionTitle title="Handoff process" />
       <Card className="p-5">
         <ol className="grid gap-4 sm:grid-cols-4">
           {[

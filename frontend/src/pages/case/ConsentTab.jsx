@@ -326,21 +326,13 @@ export default function ConsentTab({ caseData, user, isStudent }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold text-slate-900">Sharing consent</h2>
-          <p className="text-sm text-slate-500">
-            {active
-              ? "One active consent record controls what departments can see."
-              : "No active consent — departments currently see nothing beyond the case shell."}
-          </p>
-        </div>
-        {isStudent ? (
+      <SectionTitle title="Department access"
+        subtitle={active ? "Review the information each department has permission to access." : "No department sharing permissions are active for this case."}
+        action={isStudent && active ? (
           <button className="btn-primary" onClick={() => setGranting(true)}>
-            {active ? "Replace consent" : "+ Grant consent"}
+            Replace consent
           </button>
-        ) : null}
-      </div>
+        ) : null} />
 
       {!isStudent && !active ? (
         <InfoBanner tone="amber">
@@ -364,7 +356,7 @@ export default function ConsentTab({ caseData, user, isStudent }) {
           action={
             isStudent ? (
               <button className="btn-primary" onClick={() => setGranting(true)}>
-                + Grant consent
+                Set sharing permissions
               </button>
             ) : null
           }

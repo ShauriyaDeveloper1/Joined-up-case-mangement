@@ -59,7 +59,7 @@ function AddMemberModal({ open, onClose, swarmId, existingIds, departments, onSa
       open={open}
       onClose={onClose}
       title="Add a team member"
-      subtitle="Swarms are how OneStory wraps a team around a student."
+      subtitle="Choose a staff member from a department involved in the case."
       footer={
         <>
           <button type="button" className="btn-secondary" onClick={onClose}>
@@ -322,7 +322,7 @@ export default function SwarmTab({ caseData, user, isStudent, isCaseOwner, isSup
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-semibold text-slate-900">{swarm.title}</h2>
+              <h2 className="font-sans text-base font-semibold text-ink">{swarm.title}</h2>
               <StatusBadge value={swarm.status} />
               <Badge tone="violet">{members.length} member{members.length === 1 ? "" : "s"}</Badge>
             </div>

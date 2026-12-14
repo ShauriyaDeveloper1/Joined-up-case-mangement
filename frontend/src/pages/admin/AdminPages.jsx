@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { cases as casesApi } from "../../api/endpoints";
 import { useAsync } from "../../hooks/useAsync";
 import { useCaseExtras } from "../../hooks/useCaseExtras";
-import { Card, EmptyState, ErrorBanner, Loading, StatusBadge } from "../../components/ui";
+import { Card, EmptyState, ErrorBanner, Loading, PageHeader, StatusBadge } from "../../components/ui";
 import { handoffClock } from "../../components/CaseRow";
 
 function useCaseData() {
@@ -20,15 +20,6 @@ const fmt = (iso) =>
     ? new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
     : "no deadline";
 
-function PageHead({ title, children }) {
-  return (
-    <div>
-      <h1 className="text-3xl tracking-tight text-ink">{title}</h1>
-      <p className="mt-1.5 text-muted">{children}</p>
-    </div>
-  );
-}
-
 export function Handoffs() {
   const { casesQ, list, extras } = useCaseData();
   const rows = [];
@@ -38,11 +29,8 @@ export function Handoffs() {
   rows.sort((a, b) => new Date(b.h.created_at) - new Date(a.h.created_at));
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
-      <PageHead title="Handoffs">
-        Every warm handoff across your cases, newest first. The 48-hour clock runs until a team
-        accepts.
-      </PageHead>
+    <div className="space-y-6">
+      <PageHeader title="Handoffs" description="Track referrals between departments, including their current status and response deadlines." />
       <ErrorBanner error={casesQ.error} onRetry={casesQ.reload} />
       {casesQ.loading || extras.loading ? (
         <Loading label="Loading handoffs…" />
@@ -52,21 +40,21 @@ export function Handoffs() {
           description="Handoffs appear here when a case owner refers a case to a team."
         />
       ) : (
-        <Card className="p-1">
+        <Card className="divide-y divide-line overflow-hidden">
           {rows.map(({ c, h }) => (
             <Link
               key={h.id}
               to={`/cases/${c.id}?tab=handoffs`}
-              className="block rounded-[8px] px-4 py-3.5 transition hover:bg-paper/70"
+              className="block px-5 py-4 transition hover:bg-paper focus-visible:outline-offset-[-3px]"
             >
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono text-xs text-muted">{c.case_number}</span>
-                <span className="min-w-0 truncate text-sm font-medium text-ink">{c.title}</span>
+                <span className="min-w-0 text-sm font-semibold text-ink">{c.title}</span>
                 <StatusBadge value={h.status} />
                 <span className="ml-auto font-mono text-xs text-muted">{handoffClock(h)}</span>
               </div>
               <p className="mt-1 text-[13px] text-muted">
-                {deptName(extras.data, h.receiving_department_id)} · deadline {fmt(h.deadline_at)}
+                {deptName(extras.data, h.receiving_department_id)}{h.deadline_at && ` · Response due ${fmt(h.deadline_at)}`}
               </p>
             </Link>
           ))}
@@ -83,10 +71,8 @@ export function Swarms() {
     .filter((r) => r.s);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
-      <PageHead title="Swarm rooms">
-        Shared rooms for cases where three or more teams are involved.
-      </PageHead>
+    <div className="space-y-6">
+      <PageHeader title="Swarm rooms" description="Coordinate tasks and deadlines when several support teams are working on a case." />
       <ErrorBanner error={casesQ.error} onRetry={casesQ.reload} />
       {casesQ.loading || extras.loading ? (
         <Loading label="Loading swarm rooms…" />
@@ -96,7 +82,7 @@ export function Swarms() {
           description="A swarm room is suggested when a case involves three or more teams."
         />
       ) : (
-        <div className="space-y-3">
+        <div className="grid gap-4 xl:grid-cols-2">
           {rows.map(({ c, s }) => {
             const done = (s.tasks || []).filter((t) => t.status === "completed").length;
             const nextDeadline = (s.tasks || [])
@@ -105,7 +91,7 @@ export function Swarms() {
               .sort()[0];
             return (
               <Link key={s.id} to={`/cases/${c.id}?tab=swarm`} className="block">
-                <Card className="p-5 transition hover:border-primary/40">
+                <Card className="h-full p-5 transition hover:border-primary/40">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <span className="font-mono text-xs text-muted">{c.case_number}</span>
                     <StatusBadge value={s.status} />
@@ -113,10 +99,10 @@ export function Swarms() {
                       {s.completion_percentage}%
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[15px] font-medium text-ink">{s.title}</p>
+                  <h2 className="mt-2 font-sans text-base font-semibold text-ink">{s.title}</h2>
                   <p className="mt-1 text-[13px] text-muted">
                     {(s.members || []).length} member{(s.members || []).length === 1 ? "" : "s"} ·{" "}
-                    {done} of {(s.tasks || []).length} tasks done
+                    {done} of {(s.tasks || []).length} tasks complete
                     {nextDeadline ? ` · next deadline ${fmt(nextDeadline)}` : ""}
                   </p>
                 </Card>
@@ -134,34 +120,31 @@ export function Crisis() {
   const flagged = list.filter((c) => c.is_crisis_flagged);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
-      <PageHead title="Crisis flags">
-        Keyword safeguards awaiting a human. OneStory never diagnoses - a person always decides
-        what happens next.
-      </PageHead>
+    <div className="space-y-6">
+      <PageHeader title="Crisis flags" description="Review cases flagged by automated keyword checks and record your team’s response." />
       <ErrorBanner error={casesQ.error} onRetry={casesQ.reload} />
       {casesQ.loading ? (
         <Loading label="Loading crisis flags…" />
       ) : flagged.length === 0 ? (
         <EmptyState
           title="No open crisis flags"
-          description="When a keyword safeguard fires, the case appears here for immediate human review."
+          description="Cases that require a safeguarding review will appear here."
         />
       ) : (
-        <Card className="p-1">
+        <Card className="divide-y divide-line overflow-hidden">
           {flagged.map((c) => (
             <Link
               key={c.id}
               to={`/cases/${c.id}?tab=crisis`}
-              className="block rounded-[8px] border-l-[3px] border-l-urgent px-4 py-3.5 transition hover:bg-paper/70"
+              className="block border-l-[3px] border-l-urgent px-5 py-4 transition hover:bg-paper focus-visible:outline-offset-[-3px]"
             >
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono text-xs text-muted">{c.case_number}</span>
-                <span className="min-w-0 truncate text-sm font-medium text-ink">{c.title}</span>
+                <span className="min-w-0 text-sm font-semibold text-ink">{c.title}</span>
                 <span className="ml-auto text-xs font-semibold text-urgent">Review now</span>
               </div>
               <p className="mt-1 text-[13px] text-muted">
-                Safeguarding flag raised · owner on the case is notified
+                Safeguarding flag raised
               </p>
             </Link>
           ))}

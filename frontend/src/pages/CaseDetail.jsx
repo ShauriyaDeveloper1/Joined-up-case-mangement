@@ -470,14 +470,14 @@ export default function CaseDetail() {
     const base = [
       { key: "overview", label: "Overview" },
       { key: "timeline", label: "Timeline" },
-      { key: "story", label: isStudent ? "Your story" : "Story & Summary" },
-      { key: "consent", label: isStudent ? "Privacy and consent" : "Consent & Access" },
+      { key: "story", label: isStudent ? "My story" : "Story summary" },
+      { key: "consent", label: isStudent ? "Privacy and consent" : "Consent and access" },
       { key: "handoffs", label: "Handoffs" },
       { key: "swarm", label: "Swarm" },
       { key: "progress", label: "Progress" },
     ];
     if (["case_owner", "support_team", "system"].includes(user?.role)) {
-      base.push({ key: "crisis", label: "Crisis Flags" });
+      base.push({ key: "crisis", label: "Crisis flags" });
     }
     // Students keep Handoffs (that is where they confirm their appointment) but
     // never see the swarm room or crisis flags.
@@ -529,9 +529,9 @@ export default function CaseDetail() {
               {caseData.is_crisis_flagged ? <Badge tone="danger"> Crisis flagged</Badge> : null}
             </div>
 
-            <h2 className="mt-2.5 text-xl font-bold tracking-tight text-slate-900">
+            <h1 className="mt-3 text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
               {caseData.title}
-            </h2>
+            </h1>
             <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-500">
               {caseData.description || "No description provided."}
             </p>
@@ -545,7 +545,7 @@ export default function CaseDetail() {
                 </span>
               ) : (
                 <span>
-                  Stage: <strong className="font-semibold text-slate-600">{caseData.current_stage}</strong>
+                  Stage: <strong className="font-semibold text-slate-600">{titleCase(caseData.current_stage)}</strong>
                 </span>
               )}
               <span>
@@ -574,12 +574,12 @@ export default function CaseDetail() {
           <div className="flex flex-wrap gap-2">
             {canEdit ? (
               <button className="btn-secondary py-2 text-xs" onClick={() => setEditing(true)}>
-                Edit
+                Edit case
               </button>
             ) : null}
             {canAssign ? (
               <button className="btn-secondary py-2 text-xs" onClick={() => setAssigning(true)}>
-                Assign
+                Assign owner
               </button>
             ) : null}
             {canClose && caseData.status !== "closed" ? (
@@ -598,7 +598,7 @@ export default function CaseDetail() {
       {/* Tabs */}
       <Tabs tabs={tabs} active={tab} onChange={setTab} />
 
-      <div key={tab}>
+      <div key={`${caseData.id}:${tab}`}>
         {tab === "overview" && (
           <OverviewTab
             caseData={caseData}

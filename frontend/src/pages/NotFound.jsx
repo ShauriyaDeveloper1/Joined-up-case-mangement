@@ -14,7 +14,7 @@ export default function NotFound() {
         title="Page not found"
         description="That page doesn't exist in OneStory."
         action={
-          <Link to="/" className="btn-primary">
+          <Link to="/dashboard" className="btn-primary">
             Back to dashboard
           </Link>
         }

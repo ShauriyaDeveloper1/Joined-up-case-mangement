@@ -112,12 +112,24 @@ export function Card({ className = "", children, ...rest }) {
   );
 }
 
+export function PageHeader({ title, description, action }) {
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-5 sm:pb-6">
+      <div className="min-w-0">
+        <h1 className="text-4xl leading-tight tracking-tight text-ink sm:text-[42px]">{title}</h1>
+        {description && <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted sm:text-[15px]">{description}</p>}
+      </div>
+      {action}
+    </header>
+  );
+}
+
 export function SectionTitle({ title, subtitle, action }) {
   return (
-    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-        {subtitle ? <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p> : null}
+    <div className="mb-4 flex flex-wrap items-start justify-between gap-x-5 gap-y-3">
+      <div className="min-w-0">
+        <h2 className="font-sans text-base font-semibold leading-snug text-ink">{title}</h2>
+        {subtitle ? <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted">{subtitle}</p> : null}
       </div>
       {action}
     </div>
@@ -218,11 +230,11 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
 /* --------------------------- Empty / Error -------------------------- */
 export function EmptyState({ icon = "", title, description, action }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-line bg-paper px-5 py-8 text-center">
       {icon ? <div className="mb-3 text-3xl">{icon}</div> : null}
-      <p className="text-sm font-semibold text-slate-700">{title}</p>
+      <p className="text-sm font-semibold text-ink">{title}</p>
       {description ? (
-        <p className="mt-1 max-w-sm text-sm text-slate-500">{description}</p>
+        <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted">{description}</p>
       ) : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
@@ -295,17 +307,19 @@ export function ProgressBar({ value = 0, tone = "brand" }) {
 /* ------------------------------ Tabs ------------------------------- */
 export function Tabs({ tabs, active, onChange }) {
   return (
-    <div className="-mb-px flex flex-wrap gap-1 border-b border-slate-200">
+    <div className="flex flex-wrap gap-1 rounded-xl border border-line bg-paper p-1.5" aria-label="Case sections" role="group">
       {tabs.map((t) => {
         const isActive = t.key === active;
         return (
           <button
             key={t.key}
+            type="button"
+            aria-pressed={isActive}
             onClick={() => onChange(t.key)}
-            className={`relative whitespace-nowrap rounded-t-lg px-4 py-2.5 text-sm font-medium transition ${
+            className={`min-h-[44px] rounded-lg px-3 py-2 text-sm font-medium transition ${
               isActive
-                ? "text-brand-700"
-                : "text-slate-500 hover:bg-slate-50 hover:text-slate-700"
+                ? "bg-surface text-primary ring-1 ring-line"
+                : "text-muted hover:bg-surface hover:text-ink"
             }`}
           >
             {t.label}
@@ -317,9 +331,6 @@ export function Tabs({ tabs, active, onChange }) {
               >
                 {t.count}
               </span>
-            ) : null}
-            {isActive ? (
-              <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-brand-600" />
             ) : null}
           </button>
         );

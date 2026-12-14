@@ -50,7 +50,7 @@ function ReviewModal({ flag, onClose, onSaved }) {
       open={!!flag}
       onClose={onClose}
       title="Review crisis flag"
-      subtitle="A human must always sign off on an automated keyword match."
+      subtitle="Record your assessment of the automated keyword flag."
       footer={
         <>
           <button type="button" className="btn-secondary" onClick={onClose}>
@@ -131,7 +131,7 @@ export default function CrisisTab({ caseData, user }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Crisis flags</h2>
+          <h2 className="font-sans text-base font-semibold text-ink">Crisis flags</h2>
           <p className="text-sm text-slate-500">
             Raised from story text, transcripts, summaries and timeline notes.
           </p>
@@ -198,7 +198,7 @@ export default function CrisisTab({ caseData, user }) {
         </div>
       )}
 
-      <SectionTitle title="What happens automatically" />
+      <SectionTitle title="How flags are raised" />
       <div className="grid gap-3 sm:grid-cols-3">
         {[
           ["", "Scan", "Crisis keywords are matched against story, transcript, summary and note text."],

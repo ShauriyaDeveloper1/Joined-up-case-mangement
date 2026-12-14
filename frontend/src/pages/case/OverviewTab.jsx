@@ -114,7 +114,7 @@ export default function OverviewTab({ caseData, refreshCase, user, isStudent }) 
         <Card className="p-5">
           <SectionTitle
             title="Recommended support teams"
-            subtitle="Suggested from the case category, description and history."
+            subtitle="Suggestions are based on the case category, description, and activity."
           />
           {routingQ.loading ? (
             <Loading label="Analysing…" />
@@ -194,7 +194,7 @@ export default function OverviewTab({ caseData, refreshCase, user, isStudent }) 
           <Card className="p-5">
             <SectionTitle
               title={isStudent ? "How are you doing?" : "Record a check-in"}
-              subtitle="Check-ins keep the progress tracker honest."
+              subtitle="Review updates the student has shared with the case owner."
             />
             <form onSubmit={submitCheckIn} className="space-y-4">
               <div>

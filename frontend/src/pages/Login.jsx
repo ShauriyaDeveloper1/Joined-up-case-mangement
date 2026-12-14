@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { Spinner } from "../components/ui";
@@ -17,6 +17,8 @@ export default function Login() {
   const { user, login } = useAuth();
   const { push } = useToast();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const destination = state?.from || "/dashboard";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -26,7 +28,7 @@ export default function Login() {
     document.title = "Sign in · OneStory";
   }, []);
 
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to={destination} replace />;
 
   async function submit(e) {
     e.preventDefault();
@@ -34,7 +36,7 @@ export default function Login() {
     setBusy(true);
     try {
       await login(email.trim(), password);
-      navigate("/", { replace: true });
+      navigate(destination, { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -47,12 +49,12 @@ export default function Login() {
       {/* Brand panel */}
       <div className="relative hidden overflow-hidden bg-ink lg:block">
         <div className="relative flex h-full flex-col justify-between p-12">
-          <div className="flex items-center gap-3">
+          <Link to="/" className="flex w-fit items-center gap-3" aria-label="OneStory home">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-sm font-black text-white">
               OS
             </span>
             <span className="text-xl font-bold text-white">OneStory</span>
-          </div>
+          </Link>
 
           <div className="max-w-md">
             <h1 className="text-3xl font-bold leading-tight text-white">
@@ -93,9 +95,9 @@ export default function Login() {
       <div className="flex items-center justify-center px-5 py-12 sm:px-10">
         <div className="w-full max-w-sm">
           <div className="mb-8 lg:hidden">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-sm font-black text-white">
+            <Link to="/" className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-sm font-black text-white" aria-label="OneStory home">
               OS
-            </span>
+            </Link>
           </div>
 
           <h2 className="text-3xl font-bold tracking-tight text-slate-900">Welcome back</h2>

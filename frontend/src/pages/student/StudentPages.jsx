@@ -5,7 +5,7 @@ import { useAsync } from "../../hooks/useAsync";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { useCaseExtras, latestHandoffFor } from "../../hooks/useCaseExtras";
-import { Card, EmptyState, ErrorBanner, Loading } from "../../components/ui";
+import { Card, EmptyState, ErrorBanner, InfoBanner, Loading, PageHeader, SectionTitle, StatusBadge } from "../../components/ui";
 import { DotPath, progressIndex } from "../../components/CaseRow";
 import StoryTab from "../case/StoryTab";
 import ConsentTab from "../case/ConsentTab";
@@ -15,10 +15,10 @@ function deptNameFor(extras, id) {
 }
 
 function plainStatus(c, handoff, dept) {
-  if (c.status === "closed") return "Your case is closed. Nothing is needed from you.";
-  if (!handoff) return "We're finding the right people for you.";
+  if (c.status === "closed") return "This case is closed. No action is required.";
+  if (!handoff) return "Your case is awaiting a referral to a support team.";
   if (handoff.status === "pending_student_confirmation")
-    return `${dept} has an appointment slot ready. Confirm it when you can.`;
+    return `${dept} has offered an appointment. Confirm the time to continue.`;
   if (handoff.status === "pending_acceptance") return `${dept} is reviewing your request.`;
   if (handoff.status === "escalated")
     return `Your request to ${dept} is with your case owner now.`;
@@ -39,16 +39,20 @@ function nextAction(c, handoff) {
 function StudentCaseCard({ c, handoff, deptName }) {
   const action = nextAction(c, handoff);
   return (
-    <Card className="p-5">
-      <h2 className="text-xl leading-snug text-ink">{c.title}</h2>
-      <p className="mt-2 text-[15px] text-muted">
+    <Card className="flex flex-col p-5 sm:p-6">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono text-xs text-muted">{c.case_number}</span>
+        <StatusBadge value={c.status} />
+      </div>
+      <h2 className="text-2xl leading-snug text-ink">{c.title}</h2>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted">
         {plainStatus(c, handoff, handoff ? deptName : "")}
       </p>
-      <div className="mt-4">
+      <div className="mt-4 border-t border-line pt-4">
         <DotPath index={progressIndex(c)} />
       </div>
       {action ? (
-        <Link to={action.to} className="btn-primary mt-5">
+        <Link to={action.to} className="btn-secondary mt-4 self-start">
           {action.label}
         </Link>
       ) : null}
@@ -56,24 +60,24 @@ function StudentCaseCard({ c, handoff, deptName }) {
   );
 }
 
-function CasePicker({ cases, value, onChange }) {
-  if (cases.length <= 1) return null;
+function CaseContext({ cases, current, onChange }) {
   return (
-    <label className="flex flex-wrap items-center gap-2 text-sm">
-      <span className="font-medium text-muted">Which case?</span>
-      <select
-        className="input max-w-md"
-        value={value || ""}
-        onChange={(e) => onChange(e.target.value)}
-        aria-label="Select a case"
-      >
-        {cases.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.case_number} · {c.title}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-paper px-4 py-3.5 sm:px-5">
+      <div className="min-w-0">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+          <span>Current case</span><span className="font-mono">{current.case_number}</span>
+        </p>
+        <p className="mt-1 font-semibold text-ink">{current.title}</p>
+      </div>
+      {cases.length > 1 && (
+        <label className="w-full min-w-0 sm:w-64">
+          <span className="sr-only">Switch case</span>
+          <select className="input" value={current.id} onChange={(e) => onChange(e.target.value)}>
+            {cases.map((c) => (<option key={c.id} value={c.id}>{c.case_number} · {c.title}</option>))}
+          </select>
+        </label>
+      )}
+    </div>
   );
 }
 
@@ -86,17 +90,9 @@ export function StudentProgress() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-3xl tracking-tight text-ink">Your progress</h1>
-          <p className="mt-1.5 text-muted">
-            One card per case. We only show what you need to do next.
-          </p>
-        </div>
-        <Link to="/cases?new=1" className="btn-primary">
-          + New case
-        </Link>
-      </div>
+      <PageHeader title="My progress" description="Track your support cases and see when you have a next step."
+        action={<Link to="/cases?new=1" className="btn-primary">Start a new case</Link>}
+      />
 
       <ErrorBanner error={casesQ.error} onRetry={casesQ.reload} />
 
@@ -111,7 +107,7 @@ export function StudentProgress() {
           }
         />
       ) : (
-        <div className="space-y-4">
+        <div className="grid gap-4 md:grid-cols-2">
           {list.map((c) => (
             <StudentCaseCard
               key={c.id}
@@ -133,16 +129,8 @@ export function MyStory() {
   const current = list.find((c) => c.id === selectedId) || list[0] || null;
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl tracking-tight text-ink">Tell us what's going on</h1>
-        <p className="mt-2 text-muted">
-          Take your time. Write it, record your voice, or record a video.
-        </p>
-        <div className="mt-4 rounded-[10px] border border-line bg-done/50 p-4 text-sm text-ink">
-          Only the people you choose can see this. You can review the summary before it is shared.
-        </div>
-      </div>
+    <div className="space-y-5 sm:space-y-6">
+      <PageHeader title="My story" description="Share what’s happening and what support would help. You can write, record, or upload your story." />
 
       <ErrorBanner error={casesQ.error} onRetry={casesQ.reload} />
 
@@ -151,7 +139,7 @@ export function MyStory() {
       ) : list.length === 0 ? (
         <EmptyState
           title="No open case"
-          description="Open a case first, then you can tell your story here."
+          description="Start a support case to add your story and review its summary."
           action={
             <Link to="/cases?new=1" className="btn-primary">
               Open a case
@@ -160,13 +148,12 @@ export function MyStory() {
         />
       ) : (
         <>
-          <CasePicker cases={list} value={current?.id} onChange={setSelectedId} />
-          {current ? (
-            <section className="space-y-3">
-              <h2 className="text-xl text-ink">{current.title}</h2>
-              <StoryTab caseData={current} isStudent />
-            </section>
-          ) : null}
+          <CaseContext cases={list} current={current} onChange={setSelectedId} />
+          <InfoBanner>
+            <strong>Before sharing:</strong> Review and approve your summary, then manage which departments can access it in{" "}
+            <Link to={`/cases/${current.id}?tab=consent`} className="font-semibold underline underline-offset-2">Privacy and consent</Link>.
+          </InfoBanner>
+          <StoryTab key={current.id} caseData={current} isStudent />
         </>
       )}
     </div>
@@ -181,13 +168,8 @@ export function Privacy() {
   const current = list.find((c) => c.id === selectedId) || list[0] || null;
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl tracking-tight text-ink">Privacy and consent</h1>
-        <p className="mt-2 text-muted">
-          You decide which sections each department can see. You can change this any time.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader title="Privacy and consent" description="Choose what each department can access and review who has viewed your case information." />
 
       <ErrorBanner error={casesQ.error} onRetry={casesQ.reload} />
 
@@ -197,13 +179,8 @@ export function Privacy() {
         <EmptyState title="No cases yet" description="Consent settings appear here once you have a case." />
       ) : (
         <>
-          <CasePicker cases={list} value={current?.id} onChange={setSelectedId} />
-          {current ? (
-            <section className="space-y-3">
-              <h2 className="text-xl text-ink">{current.title}</h2>
-              <ConsentTab caseData={current} user={user} isStudent />
-            </section>
-          ) : null}
+          <CaseContext cases={list} current={current} onChange={setSelectedId} />
+          <ConsentTab key={current.id} caseData={current} user={user} isStudent />
         </>
       )}
     </div>
@@ -231,29 +208,32 @@ function CheckInCard({ c, onSaved }) {
   }
 
   return (
-    <Card className="p-5">
-      <h2 className="text-xl leading-snug text-ink">{c.title}</h2>
-      <p className="mt-1 text-sm text-muted">A quick check-in helps your case owner.</p>
-      <form onSubmit={submit} className="mt-4 space-y-3">
-        <div className="flex flex-wrap gap-2">
-          {[
-            [true, "Things are okay"],
-            [false, "Not really"],
-          ].map(([value, label]) => (
-            <button
-              key={String(value)}
-              type="button"
-              onClick={() => setForm((f) => ({ ...f, feeling_better: value }))}
-              className={`min-h-[44px] rounded-xl border px-4 text-sm font-medium transition ${
-                form.feeling_better === value
-                  ? "border-primary bg-done text-primary"
-                  : "border-line text-muted hover:bg-paper"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+    <Card className="max-w-3xl p-5 sm:p-6">
+      <SectionTitle title="Send a check-in" subtitle="Your case owner can use this update to plan your next steps." />
+      <form onSubmit={submit} className="space-y-4">
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium text-ink">How are things going?</legend>
+          <div className="flex flex-wrap gap-2">
+            {[
+              [true, "Things are improving"],
+              [false, "I’m still having difficulty"],
+            ].map(([value, label]) => (
+              <button
+                key={String(value)}
+                type="button"
+                aria-pressed={form.feeling_better === value}
+                onClick={() => setForm((f) => ({ ...f, feeling_better: value }))}
+                className={`min-h-[44px] rounded-xl border px-4 text-sm font-medium transition ${
+                  form.feeling_better === value
+                    ? "border-primary bg-primary-50 text-primary"
+                    : "border-line text-muted hover:bg-paper"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <label className="flex items-start gap-3 text-sm text-muted">
           <input
             type="checkbox"
@@ -263,13 +243,12 @@ function CheckInCard({ c, onSaved }) {
           />
           I need more support right now
         </label>
-        <textarea
-          rows={3}
-          className="input"
-          placeholder="Anything you want your case owner to know? (optional)"
-          value={form.notes}
-          onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
-        />
+        <label className="block">
+          <span className="label">Additional details (optional)</span>
+          <textarea rows={3} className="input" value={form.notes}
+            onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+          />
+        </label>
         <button className="btn-primary" disabled={busy}>
           Send check-in
         </button>
@@ -287,12 +266,7 @@ export function CheckIns() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl tracking-tight text-ink">Check-ins</h1>
-        <p className="mt-1.5 text-muted">
-          How are you doing? Your case owner sees this right away.
-        </p>
-      </div>
+      <PageHeader title="Check-ins" description="Let your case owner know how you’re doing or whether you need more support." />
 
       <ErrorBanner error={casesQ.error} onRetry={casesQ.reload} />
 
@@ -301,7 +275,7 @@ export function CheckIns() {
       ) : list.length === 0 ? (
         <EmptyState
           title="No open cases"
-          description="Closed cases don't need a check-in. Open a new case if you need support again."
+          description="Start a new case if you’d like to ask for support again."
           action={
             <Link to="/cases?new=1" className="btn-primary">
               Open a case
@@ -310,8 +284,8 @@ export function CheckIns() {
         />
       ) : (
         <>
-          <CasePicker cases={list} value={current?.id} onChange={setSelectedId} />
-          {current ? <CheckInCard key={current.id} c={current} onSaved={casesQ.reload} /> : null}
+          <CaseContext cases={list} current={current} onChange={setSelectedId} />
+          <CheckInCard key={current.id} c={current} onSaved={casesQ.reload} />
         </>
       )}
     </div>
@@ -329,19 +303,14 @@ const HELP = [
 export function Help() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl tracking-tight text-ink">Help and support</h1>
-        <p className="mt-2 text-muted">
-          You don't have to wait for your case owner. These are people you can contact.
-        </p>
-      </div>
-      <div className="space-y-3">
+      <PageHeader title="Help and support" description="Find contact details for campus services and urgent assistance." />
+      <div className="grid gap-4 md:grid-cols-2">
         {HELP.map(([title, detail], i) => (
           <Card
             key={title}
-            className={`p-5 ${i === 0 ? "border-l-[3px] border-l-urgent" : ""}`}
+            className={`p-5 ${i === 0 ? "border-l-[3px] border-l-urgent md:col-span-2" : ""}`}
           >
-            <h2 className="text-xl text-ink">{title}</h2>
+            <h2 className="font-sans text-base font-semibold text-ink">{title}</h2>
             <p className="mt-1 text-[15px] text-muted">{detail}</p>
           </Card>
         ))}
