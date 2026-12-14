@@ -1,4 +1,5 @@
-const BASE = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
+const rawBase = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
+const BASE = /^https?:\/\//i.test(rawBase) ? rawBase : `https://${rawBase}`;
 
 export class ApiError extends Error {
   constructor(message, status, detail) {
