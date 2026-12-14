@@ -48,6 +48,11 @@ app.include_router(swarms.router)
 app.include_router(workflows.router)
 
 
-@app.get("/health", tags=["System"])
+@app.api_route("/", methods=["GET", "HEAD"], tags=["System"])
+def root():
+    return {"status": "ok", "service": settings.APP_NAME, "docs": "/docs", "health": "/health"}
+
+
+@app.api_route("/health", methods=["GET", "HEAD"], tags=["System"])
 def health_check():
     return {"status": "ok", "service": settings.APP_NAME}
