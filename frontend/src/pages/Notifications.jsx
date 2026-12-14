@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { workflows } from "../api/endpoints";
 import { useAsync } from "../hooks/useAsync";
 import { useToast } from "../context/ToastContext";
-import { Card, EmptyState, ErrorBanner, Loading } from "../components/ui";
+import { Card, EmptyState, ErrorBanner, Loading, PageHeader } from "../components/ui";
 import { relativeTime } from "../lib/format";
 
 function EventIcon({ type }) {
@@ -155,17 +155,11 @@ export default function Notifications() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
       <ErrorBanner error={q.error} onRetry={q.reload} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-3xl tracking-tight text-ink">Notifications</h2>
-          <p className="mt-1 text-sm text-muted">
-            {unread.length} unread of {list.length}
-          </p>
-        </div>
-        {unread.length > 0 ? (
+      <PageHeader title="Notifications" description={`${unread.length} unread · ${list.length} total`}
+        action={unread.length > 0 ? (
           <button
             className="btn-secondary"
             onClick={() =>
@@ -185,15 +179,14 @@ export default function Notifications() {
           >
             Mark all as read
           </button>
-        ) : null}
-      </div>
+        ) : null} />
 
       {q.loading ? (
         <Loading label="Loading notifications…" />
       ) : list.length === 0 ? (
         <EmptyState
           title="No notifications"
-          description="Handoffs, swarm tasks and summary approvals will show up here."
+          description="Updates on your cases, appointments, and upcoming actions will appear here."
           action={
             <Link to="/cases" className="btn-primary">
               Browse cases
@@ -204,9 +197,9 @@ export default function Notifications() {
         groups.map(([label, items]) =>
           items.length ? (
             <section key={label}>
-              <h3 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">
+              <h2 className="mb-2 font-sans text-sm font-semibold text-ink">
                 {label}
-              </h3>
+              </h2>
               <div className="space-y-2">
                 {items.map((n) => (
                   <NotificationItem key={n.id} n={n} onRead={markRead} />

@@ -4,7 +4,7 @@ import { cases as casesApi, users as usersApi, workflows } from "../api/endpoint
 import { useAsync } from "../hooks/useAsync";
 import { useAuth } from "../context/AuthContext";
 import { useCaseExtras, latestHandoffFor, teamNamesFor, swarmFor } from "../hooks/useCaseExtras";
-import { Card, EmptyState, ErrorBanner, Loading, SectionTitle } from "../components/ui";
+import { Card, EmptyState, ErrorBanner, Loading, PageHeader, SectionTitle } from "../components/ui";
 import CaseRow from "../components/CaseRow";
 import { relativeTime } from "../lib/format";
 import { StudentProgress } from "./student/StudentPages";
@@ -173,20 +173,20 @@ function StaffDashboard() {
     <div className="space-y-7">
       <ErrorBanner error={casesQ.error} onRetry={casesQ.reload} />
 
-      <div>
-        <h2 className="text-3xl tracking-tight text-ink">
-          {greeting}, {first}
-        </h2>
-        <p className="mt-1 text-sm text-muted">
-          {isStudent
-            ? "Your story stays yours. Here is what needs you today."
-            : "Here is what needs you today across your cases."}
-        </p>
-      </div>
+      <PageHeader title={`${greeting}, ${first}`} description="Review case activity, upcoming deadlines, and updates from your support teams." />
+
+      <dl className="grid grid-cols-3 overflow-hidden rounded-xl border border-line bg-paper">
+        {[["Total cases", list.length], ["Active cases", active], ["Unread notifications", unread.length]].map(([label, value]) => (
+          <div key={label} className="px-3 py-3.5 [&+div]:border-l [&+div]:border-line sm:px-5 sm:py-4">
+            <dt className="text-xs leading-snug text-muted sm:text-sm">{label}</dt>
+            <dd className="mt-1 font-serif text-3xl leading-none text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
 
       {/* What needs you today */}
       <section>
-        <SectionTitle title="What needs you today" />
+        <SectionTitle title="Needs attention" />
         <Card>
           {extras.loading && list.length > 0 ? (
             <div className="px-5 py-6">
@@ -194,7 +194,7 @@ function StaffDashboard() {
             </div>
           ) : needs.length === 0 ? (
             <div className="px-5 py-8 text-sm text-muted">
-              Nothing urgent right now. Your open cases are moving along.
+              No items currently require your attention.
             </div>
           ) : (
             <ul>
@@ -223,14 +223,6 @@ function StaffDashboard() {
           )}
         </Card>
       </section>
-
-      {/* Thin counts row */}
-      <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
-        <span><strong className="font-semibold text-ink">{list.length}</strong> total</span>
-        <span><strong className="font-semibold text-ink">{active}</strong> active</span>
-        <span><strong className="font-semibold text-ink">{needs.length}</strong> needs attention</span>
-        <span><strong className="font-semibold text-ink">{unread.length}</strong> unread</span>
-      </div>
 
       <div className="grid gap-7 xl:grid-cols-[1.6fr_1fr]">
         {/* Recent cases */}

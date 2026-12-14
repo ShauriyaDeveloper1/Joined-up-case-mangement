@@ -61,9 +61,9 @@ const done = {
 
 // Warm neutrals replace the stock cool slate scale everywhere.
 const warm = {
-  50: "#F7F3EC",
+  50: "rgb(var(--onestory-paper, 247 243 236) / <alpha-value>)",
   100: "#EFE9DF",
-  200: "#E6DFD3",
+  200: "rgb(var(--onestory-line, 230 223 211) / <alpha-value>)",
   300: "#D5CCBC",
   400: "#636B6F",
   500: "#565E62",
@@ -75,15 +75,15 @@ const warm = {
 };
 
 export default {
-  content: ["./index.html", "./src/**/*.{js,jsx}"],
+  content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        paper: "#F7F3EC",
+        paper: warm[50],
         surface: "#FFFFFF",
-        line: "#E6DFD3",
-        ink: "#1F2A2E",
-        muted: "#6B7378",
+        line: warm[200],
+        ink: "rgb(var(--onestory-ink, 31 42 46) / <alpha-value>)",
+        muted: "rgb(var(--onestory-muted, 107 115 120) / <alpha-value>)",
         primary,
         urgent,
         waiting,
@@ -97,14 +97,14 @@ export default {
       },
       fontFamily: {
         sans: [
-          "Instrument Sans",
+          'var(--onestory-sans, "Instrument Sans")',
           "DM Sans",
           "ui-sans-serif",
           "system-ui",
           "Segoe UI",
           "sans-serif",
         ],
-        serif: ["Fraunces", "Georgia", "serif"],
+        serif: ["var(--onestory-serif, Fraunces)", "Georgia", "serif"],
         mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       borderRadius: {

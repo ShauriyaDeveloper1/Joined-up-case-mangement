@@ -69,7 +69,7 @@ export default function TimelineTab({ caseData, user, isStudent }) {
       <div>
         <SectionTitle
           title="Case timeline"
-          subtitle="Every meaningful event, oldest first. Students never see internal staff notes."
+          subtitle={isStudent ? "Case updates in the order they happened." : "Case updates and staff notes in chronological order."}
         />
 
         {q.loading ? (
@@ -116,7 +116,7 @@ export default function TimelineTab({ caseData, user, isStudent }) {
       </div>
 
       <div>
-        <SectionTitle title="Add a note" subtitle="Notes are scanned for crisis keywords." />
+        <SectionTitle title="Add a case note" subtitle="Notes are checked for safeguarding keywords." />
         <Card className="p-5">
           <form onSubmit={submit} className="space-y-4">
             <Field label="Summary" hint="Short headline, 2–500 characters.">

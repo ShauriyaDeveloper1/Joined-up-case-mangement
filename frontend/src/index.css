@@ -2,6 +2,65 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "OneStory Inter";
+  src: url("./assets/hero/inter.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "OneStory Newsreader";
+  src: url("./assets/hero/newsreader.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "OneStory Newsreader";
+  src: url("./assets/hero/newsreader-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.onestory-light {
+  --onestory-paper: 251 250 247;
+  --onestory-line: 233 230 223;
+  --onestory-ink: 21 21 21;
+  --onestory-muted: 98 95 88;
+  --onestory-sans: "OneStory Inter";
+  --onestory-serif: "OneStory Newsreader";
+}
+
+.onestory-workspace {
+  --onestory-muted: 78 75 69;
+  isolation: isolate;
+  background: #fff;
+}
+
+.workspace-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(164deg, #fff 18%, #eef0ff 40%, #aebff9 58%, #fff 81%);
+  opacity: 0.36;
+}
+
+.workspace-backdrop canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+.workspace-backdrop canvas[data-rendered] {
+  visibility: visible;
+}
+
 @layer base {
   @keyframes slideIn {
     from {
@@ -120,6 +179,9 @@
   }
   .btn-ghost {
     @apply btn text-muted hover:bg-paper hover:text-ink focus:ring-line;
+  }
+  .onestory-workspace .btn-primary {
+    @apply rounded-full bg-ink hover:bg-ink/90 focus:ring-ink/20;
   }
 }
 

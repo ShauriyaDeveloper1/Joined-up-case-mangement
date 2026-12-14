@@ -83,7 +83,7 @@ const STUDENT_TITLES = [
   ["/check-ins", "Check-ins"],
   ["/help", "Help"],
   ["/notifications", "Notifications"],
-  ["/", "My progress"],
+  ["/dashboard", "My progress"],
 ];
 
 const ADMIN_TITLES = [
@@ -94,14 +94,14 @@ const ADMIN_TITLES = [
   ["/crisis", "Crisis flags"],
   ["/notifications", "Notifications"],
   ["/departments", "Departments"],
-  ["/", "Dashboard"],
+  ["/dashboard", "Dashboard"],
 ];
 
 function usePageTitle(entries) {
   const { pathname } = useLocation();
   const title = useMemo(() => {
     for (const [prefix, t] of entries) {
-      if (prefix === "/" ? pathname === "/" : pathname.startsWith(prefix)) return t;
+      if (pathname.startsWith(prefix)) return t;
     }
     return null;
   }, [pathname, entries]);
@@ -154,7 +154,7 @@ function AccountMenu() {
     try {
       await login(email, DEMO_PASSWORD);
       setOpen(false);
-      navigate("/");
+      navigate("/dashboard");
     } catch {
       setOpen(false);
       navigate("/login");
@@ -215,7 +215,7 @@ function AccountMenu() {
 }
 
 const STUDENT_TABS = [
-  ["/", "My progress", "home", "Progress"],
+  ["/dashboard", "My progress", "home", "Progress"],
   ["/my-story", "My story", "story", "Story"],
   ["/privacy", "Privacy and consent", "lock", "Privacy"],
   ["/check-ins", "Check-ins", "heart", "Check-ins"],
@@ -227,47 +227,47 @@ export function StudentShell() {
   const unread = useUnread();
 
   return (
-    <div className="min-h-[100svh] bg-paper">
-      <header className="border-b border-line">
-        <div className="mx-auto flex h-16 max-w-[720px] items-center justify-between gap-3 px-4">
-          <NavLink to="/" className="font-serif text-xl font-semibold text-ink">
-            OneStory
+    <div className="min-h-[100svh]">
+      <header className="border-b border-line bg-surface">
+        <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
+          <NavLink to="/dashboard" className="text-xl font-semibold tracking-tight text-ink">
+            OneStory<span className="align-top text-sm text-primary" aria-hidden="true">°</span>
           </NavLink>
           <div className="flex items-center gap-2">
             <Bell unread={unread} />
             <AccountMenu />
           </div>
         </div>
-        <nav className="mx-auto hidden max-w-[720px] gap-1 px-4 pb-2 sm:flex">
-          {STUDENT_TABS.map(([to, label]) => (
+        <nav aria-label="Student navigation" className="mx-auto hidden max-w-6xl flex-wrap gap-1.5 px-5 pb-3 sm:flex sm:px-8">
+          {STUDENT_TABS.map(([to, label, icon]) => (
             <NavLink
               key={to}
               to={to}
-              end={to === "/"}
+              end={to === "/dashboard"}
               className={({ isActive }) =>
-                `min-h-[44px] border-b-2 px-3 py-2.5 text-sm transition ${
+                `inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3.5 py-2 text-sm transition ${
                   isActive
-                    ? "border-primary font-semibold text-primary"
-                    : "border-transparent font-medium text-muted hover:bg-line/40 hover:text-ink"
+                    ? "bg-primary-50 font-semibold text-primary"
+                    : "font-medium text-muted hover:bg-paper hover:text-ink"
                 }`
               }
             >
-              {label}
+              <Glyph name={icon} size={16} />{label}
             </NavLink>
           ))}
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-[720px] px-4 py-8 pb-28 text-[16px] leading-relaxed sm:px-5 sm:pb-10">
+      <main className="mx-auto w-full max-w-6xl px-5 pt-8 pb-24 sm:px-8 sm:pt-10 sm:pb-12">
         <Outlet />
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-paper sm:hidden">
+      <nav aria-label="Student navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface sm:hidden">
         {STUDENT_TABS.map(([to, , icon, short]) => (
           <NavLink
             key={to}
             to={to}
-            end={to === "/"}
+            end={to === "/dashboard"}
             className={({ isActive }) =>
               `flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium transition ${
                 isActive ? "text-primary" : "text-muted"
@@ -307,6 +307,7 @@ export function AdminShell() {
   const openCrisis = list.filter((c) => c.is_crisis_flagged).length;
 
   const items = [
+    ["/dashboard", "Dashboard", "home", 0],
     ["/cases", "Case queue", "cases", 0],
     ["/handoffs", "Handoffs", "handoff", pendingHandoffs],
     ...(isSupport
@@ -319,21 +320,21 @@ export function AdminShell() {
   ];
 
   return (
-    <div className="flex min-h-[100svh] bg-paper">
+    <div className="flex min-h-[100svh]">
       <aside className="sticky top-0 hidden h-[100svh] w-64 shrink-0 flex-col border-r border-line bg-paper px-3 py-5 lg:flex">
         <div className="mb-7 px-2">
-          <p className="font-serif text-xl font-semibold leading-none text-ink">OneStory</p>
+          <p className="text-xl font-semibold leading-none tracking-tight text-ink">OneStory<span className="align-top text-sm text-primary" aria-hidden="true">°</span></p>
           <p className="mt-1.5 text-xs leading-snug text-muted">
-            Tell it once. Get handed off warmly.
+            Staff workspace
           </p>
         </div>
 
-        <nav className="flex flex-1 flex-col gap-1">
+        <nav aria-label="Staff navigation" className="flex flex-1 flex-col gap-1">
           {items.map(([to, label, icon, count]) => (
             <NavLink
               key={to}
               to={to}
-              end={to === "/"}
+              end={to === "/dashboard"}
               className={({ isActive }) =>
                 `group relative flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
                   isActive ? "bg-done text-primary" : "text-muted hover:bg-line/40 hover:text-ink"
@@ -371,13 +372,10 @@ export function AdminShell() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-line bg-paper">
+        <header className="sticky top-0 z-30 border-b border-line bg-surface">
           <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6">
             <div className="min-w-0">
-              <h1 className="truncate text-xl font-semibold text-ink">{pageTitle || "OneStory"}</h1>
-              <p className="hidden text-xs text-muted sm:block">
-                Tell it once. Get handed off warmly.
-              </p>
+              <p className="truncate text-sm font-semibold text-ink">{pageTitle || "OneStory"}</p>
             </div>
             <div className="flex items-center gap-2">
               <Bell unread={unread} />
@@ -385,12 +383,12 @@ export function AdminShell() {
             </div>
           </div>
 
-          <nav className="flex gap-1 overflow-x-auto border-t border-line px-3 py-2 lg:hidden">
+          <nav aria-label="Staff navigation" className="flex gap-1 overflow-x-auto border-t border-line px-3 py-2 lg:hidden">
             {items.map(([to, label, , count]) => (
               <NavLink
                 key={to}
                 to={to}
-                end={to === "/"}
+                end={to === "/dashboard"}
                 className={({ isActive }) =>
                   `flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2.5 text-xs font-semibold transition ${
                     isActive ? "bg-done text-primary" : "text-muted hover:bg-line/40"
@@ -408,7 +406,7 @@ export function AdminShell() {
           </nav>
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 lg:py-10">
           <Outlet />
         </main>
       </div>

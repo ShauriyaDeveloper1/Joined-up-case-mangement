@@ -13,6 +13,7 @@ import {
   ErrorBanner,
   Field,
   Loading,
+  PageHeader,
   Modal,
   SectionTitle,
   StatusBadge,
@@ -271,30 +272,23 @@ export default function Cases() {
     <div className="space-y-5">
       <ErrorBanner error={q.error} onRetry={q.reload} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold text-slate-900">
-            {isStudent ? "My cases" : "Case queue"}
-          </h2>
-          <p className="text-sm text-slate-500">
-            {items.length} case{items.length === 1 ? "" : "s"} · {filtered.length} shown
-          </p>
-        </div>
-        {canCreate ? (
+      <PageHeader title={isStudent ? "My cases" : "Case queue"}
+        description={isStudent ? "Find your support cases and view their current status." : "Find cases by title or reference and filter by status or priority."}
+        action={canCreate ? (
           <button className="btn-primary" onClick={() => setCreating(true)}>
-            + New case
+            New case
           </button>
-        ) : null}
-      </div>
+        ) : null} />
 
       <Card className="flex flex-wrap items-center gap-3 p-3.5">
         <input
-          className="input max-w-xs flex-1"
-          placeholder="Search by title, case number or description…"
+          className="input grow basis-60 sm:max-w-md"
+          aria-label="Search cases"
+          placeholder="Search by title, case number, or description"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <select className="input w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select aria-label="Filter by status" className="input w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
           {STATUSES.map((s) => (
             <option key={s} value={s} className="capitalize">
@@ -304,6 +298,7 @@ export default function Cases() {
         </select>
         <select
           className="input w-auto"
+          aria-label="Filter by priority"
           value={priority}
           onChange={(e) => setPriority(e.target.value)}
         >

@@ -55,7 +55,7 @@ export default function Register() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to="/dashboard" replace />;
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const isStudent = form.role === "student";
@@ -89,7 +89,7 @@ export default function Register() {
     try {
       await register(payload);
       push(`Welcome to OneStory, ${form.full_name.split(" ")[0]}!`, "success");
-      navigate("/", { replace: true });
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

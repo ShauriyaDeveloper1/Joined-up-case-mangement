@@ -120,7 +120,7 @@ export default function ProgressTab({ caseData }) {
       <Card className="p-5">
         <SectionTitle
           title="Progress events"
-          subtitle="Every stage change, with who triggered it and when."
+          subtitle="See when the case moved to a new stage and who made the update."
         />
         {data.events.length === 0 ? (
           <EmptyState
