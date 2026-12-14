@@ -1,28 +1,28 @@
 {
   "case": {
-    "id": "96c3d4d7-8ad0-492d-9f46-534eb2f59dfe",
+    "id": "58858a29-660b-46ba-b781-598990145c81",
     "case_number": "OS-2026-AARAV1",
     "title": "Housing, financial, and wellbeing support",
     "priority": "high",
     "status": "in_progress",
     "current_stage": "Swarm Active",
     "student": {
-      "id": "62c15c13-bfa2-4e17-90e0-a151b7109fa8",
+      "id": "7fe4bc80-1cc3-4b9f-8b2c-4de277808c4d",
       "name": "Aarav Sharma",
       "email": "aarav.student@onestory.edu"
     },
     "primary_owner": {
-      "id": "10e57e63-0c37-43bf-abc8-52de68a81dab",
+      "id": "daee9ec1-ad19-43eb-a024-117b93d992a9",
       "name": "Olivia Vance",
       "email": "olivia.owner@onestory.edu"
     }
   },
   "routing_recommendation": {
-    "case_id": "96c3d4d7-8ad0-492d-9f46-534eb2f59dfe",
+    "case_id": "58858a29-660b-46ba-b781-598990145c81",
     "case_number": "OS-2026-AARAV1",
     "recommended_departments": [
       {
-        "department_id": "0eddb335-e012-45b9-b92c-a484c1ae2382",
+        "department_id": "329377ed-8c19-454c-aadc-c84ed3ab4085",
         "department_code": "COUN",
         "department_name": "Counselling",
         "matched_needs": [
@@ -36,7 +36,7 @@
         "confidence": 0.99
       },
       {
-        "department_id": "4bf90da5-4e45-4983-8413-adeaad5c5d57",
+        "department_id": "0673104e-2708-4926-99f0-8e954deb55db",
         "department_code": "FINA",
         "department_name": "Financial Aid",
         "matched_needs": [
@@ -49,7 +49,7 @@
         "confidence": 0.98
       },
       {
-        "department_id": "61ffda96-baa5-4fd4-9cf6-7bfb6a111d32",
+        "department_id": "670f4867-c62f-4381-a034-776ac841d607",
         "department_code": "ACCOM",
         "department_name": "Accommodation Services",
         "matched_needs": [
@@ -61,7 +61,7 @@
         "confidence": 0.86
       },
       {
-        "department_id": "aff7e83e-0c0f-4c98-b113-e493e17ce18d",
+        "department_id": "9e04a200-6389-4924-ad5c-918f9ed89d68",
         "department_code": "ACAD",
         "department_name": "Academic Advising",
         "matched_needs": [

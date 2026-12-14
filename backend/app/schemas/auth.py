@@ -39,3 +39,13 @@ class UserResponse(BaseModel):
     is_active: bool
     department_id: Optional[str] = None
     created_at: datetime
+
+
+class UserSummaryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    email: EmailStr
+    full_name: str
+    role: str
+    department_id: Optional[str] = None
