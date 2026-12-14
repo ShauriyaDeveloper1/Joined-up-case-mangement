@@ -143,7 +143,7 @@ function Recorder({ onRecorded, busy }) {
   );
 }
 
-export default function StoryTab({ caseData, isStudent }) {
+export default function StoryTab({ caseData, isStudent, role }) {
   const { push } = useToast();
   const fileRef = useRef(null);
 
@@ -263,13 +263,21 @@ export default function StoryTab({ caseData, isStudent }) {
   }
 
   const pendingApproval = summary && summary.status === "pending_review";
+  // Only the student records or edits their story; everyone else is read-only.
+  const canUpload = isStudent;
+  const canText = isStudent;
+  const canWrite = isStudent;
+  // Story tooling (transcribing, drafting the summary) is for the student and
+  // the case owner who prepares it for the student's approval.
+  const canManage = isStudent || role === "case_owner";
 
   return (
     <div className="space-y-5">
       {error ? <ErrorBanner error={{ message: error }} /> : null}
 
-      <div className="grid gap-5 xl:grid-cols-2">
-        {/* --- Story input --- */}
+      <div className={`grid gap-5 ${canWrite ? "xl:grid-cols-2" : ""}`}>
+        {/* --- Story input: only for people who can actually add one --- */}
+        {canWrite ? (
         <Card className="p-5">
           <SectionTitle
             title="1 · Tell your story"
@@ -277,68 +285,75 @@ export default function StoryTab({ caseData, isStudent }) {
           />
 
           <div className="space-y-3">
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              disabled={busy === "upload"}
-              className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 px-6 py-8 text-center transition hover:border-brand-400 hover:bg-brand-50/40 disabled:opacity-60"
-            >
-              <span className="text-3xl">
-                {busy === "upload" ? "" : ""}
-              </span>
-              <span className="text-sm font-semibold text-slate-700">
-                {busy === "upload" ? "Uploading…" : "Upload a video or audio file"}
-              </span>
-              <span className="text-xs text-slate-400">
-                mp4, mov, webm, mp3, wav… up to 100 MB
-              </span>
-            </button>
-            <input
-              ref={fileRef}
-              type="file"
-              className="hidden"
-              accept="video/*,audio/*"
-              onChange={uploadFile}
-            />
-
-            <Recorder onRecorded={uploadRecorded} busy={busy === "upload"} />
-
-            <div className="flex items-center gap-3">
-              <span className="h-px flex-1 bg-slate-100" />
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                or write it
-              </span>
-              <span className="h-px flex-1 bg-slate-100" />
-            </div>
-
-            <form onSubmit={submitText} className="space-y-3">
-              <textarea
-                required
-                minLength={10}
-                rows={6}
-                className="input resize-y"
-                placeholder="Tell us what's been happening, in as much or as little detail as you like…"
-                value={textForm.content}
-                onChange={(e) => setTextForm((f) => ({ ...f, content: e.target.value }))}
-              />
-              <div className="flex items-center justify-between gap-3">
-                <select
-                  className="input w-36"
-                  value={textForm.language}
-                  onChange={(e) => setTextForm((f) => ({ ...f, language: e.target.value }))}
+            {canUpload ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={busy === "upload"}
+                  className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 px-6 py-8 text-center transition hover:border-brand-400 hover:bg-brand-50/40 disabled:opacity-60"
                 >
-                  <option value="en">English</option>
-                  <option value="es">Español</option>
-                  <option value="fr">Français</option>
-                  <option value="hi">हिन्दी</option>
-                  <option value="ar">العربية</option>
-                </select>
-                <button disabled={busy === "text"} className="btn-primary">
-                  {busy === "text" ? <Spinner className="h-4 w-4" /> : null}
-                  Submit story
+                  <span className="text-sm font-semibold text-slate-700">
+                    {busy === "upload" ? "Uploading…" : "Upload a video or audio file"}
+                  </span>
+                  <span className="text-xs text-slate-400">
+                    mp4, mov, webm, mp3, wav… up to 100 MB
+                  </span>
                 </button>
-              </div>
-            </form>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  className="hidden"
+                  accept="video/*,audio/*"
+                  onChange={uploadFile}
+                />
+
+                <Recorder onRecorded={uploadRecorded} busy={busy === "upload"} />
+              </>
+            ) : null}
+
+            {canText ? (
+              <>
+                {canUpload ? (
+                  <div className="flex items-center gap-3">
+                    <span className="h-px flex-1 bg-slate-100" />
+                    <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                      or write it
+                    </span>
+                    <span className="h-px flex-1 bg-slate-100" />
+                  </div>
+                ) : null}
+
+                <form onSubmit={submitText} className="space-y-3">
+                  <textarea
+                    required
+                    minLength={10}
+                    rows={6}
+                    className="input resize-y"
+                    placeholder="Tell us what's been happening, in as much or as little detail as you like…"
+                    value={textForm.content}
+                    onChange={(e) => setTextForm((f) => ({ ...f, content: e.target.value }))}
+                  />
+                  <div className="flex items-center justify-between gap-3">
+                    <select
+                      className="input w-36"
+                      value={textForm.language}
+                      onChange={(e) => setTextForm((f) => ({ ...f, language: e.target.value }))}
+                    >
+                      <option value="en">English</option>
+                      <option value="es">Español</option>
+                      <option value="fr">Français</option>
+                      <option value="hi">हिन्दी</option>
+                      <option value="ar">العربية</option>
+                    </select>
+                    <button disabled={busy === "text"} className="btn-primary">
+                      {busy === "text" ? <Spinner className="h-4 w-4" /> : null}
+                      Submit story
+                    </button>
+                  </div>
+                </form>
+              </>
+            ) : null}
           </div>
 
           {videos.length > 0 ? (
@@ -368,14 +383,16 @@ export default function StoryTab({ caseData, isStudent }) {
             </div>
           ) : null}
         </Card>
+        ) : null}
 
-        {/* --- Transcript --- */}
+        {/* --- Transcript: raw story content is student-only --- */}
+        {isStudent ? (
         <Card className="p-5">
           <SectionTitle
             title="2 · Transcript"
             subtitle="Machine-generated from your video, or straight from your written story."
             action={
-              !transcript ? (
+              !transcript && canManage ? (
                 <button
                   onClick={transcribe}
                   disabled={busy === "transcribe"}
@@ -402,7 +419,7 @@ export default function StoryTab({ caseData, isStudent }) {
                   : "Submit a written story above, or upload a video to transcribe."
               }
               action={
-                videos.length > 0 ? (
+                videos.length > 0 && canManage ? (
                   <button onClick={transcribe} disabled={busy === "transcribe"} className="btn-primary">
                     {busy === "transcribe" ? <Spinner className="h-4 w-4" /> : null}
                     Transcribe now
@@ -434,6 +451,7 @@ export default function StoryTab({ caseData, isStudent }) {
             </>
           )}
         </Card>
+        ) : null}
       </div>
 
       {/* --- Summary --- */}
@@ -442,7 +460,7 @@ export default function StoryTab({ caseData, isStudent }) {
           title="3 · Shared summary"
           subtitle="An AI-drafted summary of what happened, what you need, and what you struggle with. Nothing is shared until you approve it."
           action={
-            summary && !pendingApproval ? (
+            summary && !pendingApproval && canManage ? (
               <button onClick={generateSummary} disabled={busy === "generate"} className="btn-secondary py-2 text-xs">
                 {busy === "generate" ? <Spinner className="h-4 w-4" /> : null}
                 Regenerate
@@ -461,14 +479,14 @@ export default function StoryTab({ caseData, isStudent }) {
             title="No summary yet"
             description="Generate one from your transcript. You'll be able to edit and approve it before anyone else sees it."
             action={
-              transcript ? (
+              transcript && canManage ? (
                 <button onClick={generateSummary} disabled={busy === "generate"} className="btn-primary">
                   {busy === "generate" ? <Spinner className="h-4 w-4" /> : null}
                   Generate summary
                 </button>
-              ) : (
+              ) : canManage ? (
                 <span className="text-xs text-slate-400">Submit a transcript first.</span>
-              )
+              ) : null
             }
           />
         ) : (

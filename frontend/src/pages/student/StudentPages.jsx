@@ -15,7 +15,7 @@ function deptNameFor(extras, id) {
 }
 
 function plainStatus(c, handoff, dept) {
-  if (c.status === "closed") return "Your case is closed. You can send a check-in any time.";
+  if (c.status === "closed") return "Your case is closed. Nothing is needed from you.";
   if (!handoff) return "We're finding the right people for you.";
   if (handoff.status === "pending_student_confirmation")
     return `${dept} has an appointment slot ready. Confirm it when you can.`;
@@ -27,7 +27,7 @@ function plainStatus(c, handoff, dept) {
 }
 
 function nextAction(c, handoff) {
-  if (c.status === "closed") return { label: "Send a check-in", to: "/check-ins" };
+  if (c.status === "closed") return null;
   if (!handoff) return { label: "Tell your story", to: `/cases/${c.id}?tab=story` };
   if (handoff.status === "pending_student_confirmation")
     return { label: "Confirm your appointment", to: `/cases/${c.id}?tab=handoffs` };
@@ -56,6 +56,27 @@ function StudentCaseCard({ c, handoff, deptName }) {
   );
 }
 
+function CasePicker({ cases, value, onChange }) {
+  if (cases.length <= 1) return null;
+  return (
+    <label className="flex flex-wrap items-center gap-2 text-sm">
+      <span className="font-medium text-muted">Which case?</span>
+      <select
+        className="input max-w-md"
+        value={value || ""}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label="Select a case"
+      >
+        {cases.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.case_number} · {c.title}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function StudentProgress() {
   const casesQ = useAsync(() => casesApi.list(), []);
   const list = casesQ.data?.items || [];
@@ -65,11 +86,16 @@ export function StudentProgress() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl tracking-tight text-ink">Your progress</h1>
-        <p className="mt-1.5 text-muted">
-          One card per case. We only show what you need to do next.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-3xl tracking-tight text-ink">Your progress</h1>
+          <p className="mt-1.5 text-muted">
+            One card per case. We only show what you need to do next.
+          </p>
+        </div>
+        <Link to="/cases?new=1" className="btn-primary">
+          + New case
+        </Link>
       </div>
 
       <ErrorBanner error={casesQ.error} onRetry={casesQ.reload} />
@@ -103,6 +129,8 @@ export function StudentProgress() {
 export function MyStory() {
   const casesQ = useAsync(() => casesApi.list(), []);
   const list = (casesQ.data?.items || []).filter((c) => c.status !== "closed");
+  const [selectedId, setSelectedId] = useState(null);
+  const current = list.find((c) => c.id === selectedId) || list[0] || null;
 
   return (
     <div className="space-y-8">
@@ -131,12 +159,15 @@ export function MyStory() {
           }
         />
       ) : (
-        list.map((c) => (
-          <section key={c.id} className="space-y-3">
-            <h2 className="text-xl text-ink">{c.title}</h2>
-            <StoryTab caseData={c} isStudent />
-          </section>
-        ))
+        <>
+          <CasePicker cases={list} value={current?.id} onChange={setSelectedId} />
+          {current ? (
+            <section className="space-y-3">
+              <h2 className="text-xl text-ink">{current.title}</h2>
+              <StoryTab caseData={current} isStudent />
+            </section>
+          ) : null}
+        </>
       )}
     </div>
   );
@@ -146,6 +177,8 @@ export function Privacy() {
   const { user } = useAuth();
   const casesQ = useAsync(() => casesApi.list(), []);
   const list = casesQ.data?.items || [];
+  const [selectedId, setSelectedId] = useState(null);
+  const current = list.find((c) => c.id === selectedId) || list[0] || null;
 
   return (
     <div className="space-y-8">
@@ -163,12 +196,15 @@ export function Privacy() {
       ) : list.length === 0 ? (
         <EmptyState title="No cases yet" description="Consent settings appear here once you have a case." />
       ) : (
-        list.map((c) => (
-          <section key={c.id} className="space-y-3">
-            <h2 className="text-xl text-ink">{c.title}</h2>
-            <ConsentTab caseData={c} user={user} isStudent />
-          </section>
-        ))
+        <>
+          <CasePicker cases={list} value={current?.id} onChange={setSelectedId} />
+          {current ? (
+            <section className="space-y-3">
+              <h2 className="text-xl text-ink">{current.title}</h2>
+              <ConsentTab caseData={current} user={user} isStudent />
+            </section>
+          ) : null}
+        </>
       )}
     </div>
   );
@@ -197,9 +233,7 @@ function CheckInCard({ c, onSaved }) {
   return (
     <Card className="p-5">
       <h2 className="text-xl leading-snug text-ink">{c.title}</h2>
-      <p className="mt-1 text-sm text-muted">
-        {c.status === "closed" ? "This case is closed." : "A quick check-in helps your case owner."}
-      </p>
+      <p className="mt-1 text-sm text-muted">A quick check-in helps your case owner.</p>
       <form onSubmit={submit} className="mt-4 space-y-3">
         <div className="flex flex-wrap gap-2">
           {[
@@ -246,14 +280,17 @@ function CheckInCard({ c, onSaved }) {
 
 export function CheckIns() {
   const casesQ = useAsync(() => casesApi.list(), []);
-  const list = casesQ.data?.items || [];
+  // Closed cases don't need a check-in.
+  const list = (casesQ.data?.items || []).filter((c) => c.status !== "closed");
+  const [selectedId, setSelectedId] = useState(null);
+  const current = list.find((c) => c.id === selectedId) || list[0] || null;
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl tracking-tight text-ink">Check-ins</h1>
         <p className="mt-1.5 text-muted">
-          How are you doing? A "not really" check-in reopens your case if it was closed.
+          How are you doing? Your case owner sees this right away.
         </p>
       </div>
 
@@ -262,9 +299,20 @@ export function CheckIns() {
       {casesQ.loading ? (
         <Loading label="Loading your cases…" />
       ) : list.length === 0 ? (
-        <EmptyState title="No cases yet" description="Check-ins appear here once you have a case." />
+        <EmptyState
+          title="No open cases"
+          description="Closed cases don't need a check-in. Open a new case if you need support again."
+          action={
+            <Link to="/cases?new=1" className="btn-primary">
+              Open a case
+            </Link>
+          }
+        />
       ) : (
-        list.map((c) => <CheckInCard key={c.id} c={c} onSaved={casesQ.reload} />)
+        <>
+          <CasePicker cases={list} value={current?.id} onChange={setSelectedId} />
+          {current ? <CheckInCard key={current.id} c={current} onSaved={casesQ.reload} /> : null}
+        </>
       )}
     </div>
   );

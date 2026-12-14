@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>OneStory - how a case and a swarm actually work</title>
+<style>
+  @page { size: A4; margin: 15mm 13mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1F2A2E; font-size: 10.5pt; line-height: 1.42; margin: 0; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 22pt; margin: 0 0 4pt; color: #0F5C5A; }
+  h2 { font-family: Georgia, "Times New Roman", serif; font-size: 14pt; margin: 16pt 0 6pt; color: #0F5C5A; border-bottom: 1px solid #E6DFD3; padding-bottom: 3pt; }
+  h3 { font-size: 11.5pt; margin: 10pt 0 4pt; }
+  p { margin: 4pt 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 8.8pt; }
+  th, td { border: 1px solid #E6DFD3; padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #F1F5F2; font-weight: 600; }
+  tr { page-break-inside: avoid; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 8.5pt; }
+  code { background: #F7F3EC; padding: 0 2pt; border-radius: 2pt; }
+  pre { background: #F7F3EC; border: 1px solid #E6DFD3; padding: 7pt 9pt; white-space: pre; overflow-x: hidden; page-break-inside: avoid; }
+  .muted { color: #6B7378; }
+  .tag { display: inline-block; background: #DDE7DF; color: #0F5C5A; border-radius: 3pt; padding: 0 5pt; font-size: 8pt; font-weight: 600; }
+  .note { border-left: 3px solid #D9A441; background: #FBF5E8; padding: 5pt 8pt; margin: 6pt 0; }
+  ul, ol { margin: 4pt 0; padding-left: 16pt; }
+  li { margin: 1.5pt 0; }
+  .footer { margin-top: 14pt; border-top: 1px solid #E6DFD3; padding-top: 5pt; font-size: 8pt; color: #6B7378; }
+</style>
+</head>
+<body>
+
+<h1>OneStory - how a case and a swarm actually work</h1>
+<p class="muted">Teammate-facing doc · hackathon project · all data synthetic · generated from the code, not the pitch.</p>
+
+<h2>1. What OneStory is</h2>
+<p>
+OneStory is a consent-based, joined-up case management app for university student support: a student tells
+their story once, and the right teams get pulled in around them. There are two panels on one shared case
+record: the <strong>Student panel</strong> (progress, story, privacy and consent, check-ins, help) and the
+<strong>Admin panel</strong> (case queue, handoffs, swarm rooms, crisis flags, departments). Students decide
+which department sees which section of their case; the system flags crisis language for a human but never
+diagnoses. It runs as React + Vite (frontend) against a FastAPI + SQLite backend, with synthetic data.
+Roles in the code: <code>student</code>, <code>referrer</code>, <code>case_owner</code>,
+<code>support_team</code>, <code>system</code>.
+</p>
+
+<h2>2. Single case workflow</h2>
+<table>
+  <tr><th style="width:4%">#</th><th style="width:9%">Who</th><th style="width:24%">What they do</th><th style="width:18%">Screen / route</th><th style="width:28%">Status &amp; data change</th><th style="width:17%">Student progress</th></tr>
+  <tr><td>1</td><td>Student (or referrer / case owner)</td><td>Open a case with title, category, description</td><td><code>/cases</code> → “+ New case”</td><td><code>status=open</code>, <code>current_stage=Case Opened</code>, one primary owner, timeline + progress event</td><td>Case opened</td></tr>
+  <tr><td>2</td><td>Student</td><td>Tell the story: upload video/audio, record in browser, or write text</td><td><code>/cases/:id?tab=story</code></td><td>Media stored; text creates a transcript immediately, media needs “Transcribe”</td><td>Story shared</td></tr>
+  <tr><td>3</td><td>Student / staff</td><td>Read the transcript</td><td>same tab</td><td>No state change</td><td>Story shared</td></tr>
+  <tr><td>4</td><td>Case owner (any staff can call it)</td><td>Generate the summary</td><td>same tab</td><td><code>SummaryDocument=pending_review</code>; student notified</td><td>unchanged</td></tr>
+  <tr><td>5</td><td><strong>Student only</strong></td><td>Review, edit and approve (or request changes)</td><td>same tab → “Review &amp; approve”</td><td><code>approved</code> or <code>rejected</code>; progress event on approve</td><td>Summary approved</td></tr>
+  <tr><td>6</td><td><strong>Student</strong></td><td>Grant consent per department (all sections pre-selected; per-section fine-tune available)</td><td><code>?tab=consent</code></td><td><code>ConsentRecord=active</code> + per-department/per-section permissions; timeline + notification</td><td>Consent confirmed</td></tr>
+  <tr><td>7</td><td>System</td><td>Suggest teams from needs keywords</td><td>Overview tab</td><td>Read-only recommendation; “swarm suggested” at 3+ teams</td><td>unchanged</td></tr>
+  <tr><td>8</td><td>Case owner</td><td>Create a warm handoff</td><td><code>?tab=handoffs</code></td><td>Needs approved summary + consent; <code>Appointment=proposed</code>, <code>Handoff=pending_student_confirmation</code>, 48h deadline</td><td>Handoff initiated</td></tr>
+  <tr><td>9</td><td>Student</td><td>Confirm the slot in one tap (or decline)</td><td>Handoffs tab</td><td><code>pending_acceptance</code> + appointment <code>confirmed</code> (or <code>cancelled</code>)</td><td>Handoff initiated</td></tr>
+  <tr><td>10</td><td>Support team</td><td>Accept the handoff</td><td>Handoffs tab / notification</td><td><code>accepted</code>; progress “Handoff Accepted” + “Support Underway”</td><td>Handoff accepted</td></tr>
+  <tr><td>11</td><td>System</td><td>Escalate if nobody accepts within 48h</td><td>Background scheduler (60s tick)</td><td><code>Handoff=escalated</code>, case owner notified</td><td>unchanged</td></tr>
+  <tr><td>12</td><td>Case owner</td><td>Close the case with a reason and optional follow-up date</td><td>“Close case” modal</td><td><code>status=closed</code>, progress “Case Closed”, closure-summary timeline entry, student notified</td><td>Closed</td></tr>
+  <tr><td>13</td><td>Student</td><td>Check-in (“Things are okay” / “Not really”)</td><td><code>/check-ins</code> or Overview tab</td><td>If closed and “not really” (or “need more support”), case reopens to <code>open</code></td><td>Case opened</td></tr>
+  <tr><td>-</td><td>System</td><td>Crisis keyword scan at each text step</td><td>anywhere</td><td><code>CrisisFlag=pending_human_review</code>, case flagged, owner + all case owners notified</td><td>unchanged</td></tr>
+</table>
+
+<h3>Case flow</h3>
+<pre>
+[Case opened · owner assigned]
+        |
+        v
+[Tell story: video / voice / text] --> [Transcript created]
+        |
+        v
+   (crisis keyword?) -- yes --> [Crisis flag to a human · owner notified · no diagnosis]
+        | no                              |
+        v                                 v
+[Summary generated · pending review] <-- (also scanned)
+        |
+        v
+   (student approves?) -- request changes --> back to summary
+        | yes
+        v
+[Summary approved] --> [Student grants consent · per department + section]
+        |
+        v
+[Needs routed to teams · swarm suggested at 3+] --> [Warm handoff · slot proposed · 48h clock]
+        |
+        v
+[Student confirms slot] --> (team accepts?)
+        |                         | no, 48h passed
+        |                         v
+        |                 [Escalated to case owner] --> (team accepts?)
+        v
+[Support under way] --> (3+ teams?) -- yes --> [Swarm room]
+        |                       no  --> [One team supports]
+        v
+[Case closed · closure summary] --> [Check-in] --> (not good?) -- yes --> reopen
+                                                        no  --> stays closed
+</pre>
+<p class="muted">The Mermaid source for this diagram is in the Markdown version of the doc; this file shows the same flow as text.</p>
+
+<h3>Statuses in code</h3>
+<table>
+  <tr><th style="width:22%">Enum</th><th style="width:46%">Values</th><th>Meaning</th></tr>
+  <tr><td>Case status</td><td><code>open</code>, <code>in_progress</code>, <code>waiting_student</code>, <code>closed</code></td><td>Where the case is overall</td></tr>
+  <tr><td>Progress stage (9)</td><td>Case Opened, Story Submitted, Consent Confirmed, Summary Approved, Handoff Initiated, Handoff Accepted, Support Underway, Swarm Active, Case Closed</td><td>The real progress tracker; the 5-dot path in the header is a coarse client-side mapping of these</td></tr>
+  <tr><td>Handoff</td><td><code>pending_student_confirmation</code>, <code>pending_acceptance</code>, <code>accepted</code>, <code>rejected</code>, <code>escalated</code>, <code>cancelled</code></td><td>Warm-handoff lifecycle</td></tr>
+  <tr><td>Summary</td><td><code>pending_review</code>, <code>approved</code>, <code>rejected</code></td><td>Share gate</td></tr>
+  <tr><td>Consent</td><td><code>active</code>, <code>withdrawn</code></td><td>One active record per case</td></tr>
+  <tr><td>Swarm / task</td><td><code>active</code>, <code>closed</code> / <code>pending</code>, <code>in_progress</code>, <code>completed</code>, <code>blocked</code></td><td>Room and checklist item</td></tr>
+  <tr><td>Crisis flag</td><td><code>pending_human_review</code>, <code>reviewed_by_human</code>, <code>resolved</code></td><td>Safeguard queue</td></tr>
+</table>
+
+<h2>3. Swarm workflow</h2>
+<p><strong>Trigger, exactly as implemented</strong></p>
+<ul>
+  <li><strong>Automatic:</strong> every time a handoff is created, the system counts distinct receiving departments across handoffs that are not cancelled/rejected. At <strong>3 or more</strong> (<code>SWARM_TEAM_THRESHOLD</code>) it creates one swarm per case, or adds reps to the existing one.</li>
+  <li><strong>Manual:</strong> a case owner can also create a swarm from the Swarm tab at any time.</li>
+  <li><strong>Suggestion only:</strong> the Overview routing card says “Multi-team swarm suggested” when 3+ departments match keywords. That creates nothing.</li>
+  <li><strong>UI:</strong> Swarm tab on the case, and the Swarm rooms page (<code>/swarms</code>) for staff.</li>
+</ul>
+
+<pre>
+[Handoff created to a team]
+        |
+        v
+   (distinct handoff departments >= 3?) -- no --> [Another handoff, or owner opens swarm manually]
+        | yes
+        v
+[Swarm created · status active]
+        |
+        v
+[One staff rep per department added] --> [Shared task list · owner + deadline per task]
+        |
+        v
+[Teams update tasks: pending -> in progress -> completed]
+        |
+        v
+[Reminder 24h before deadline] --> (case owner closes swarm?)
+        |
+        v
+[Swarm closed · closure notes recorded]
+</pre>
+
+<ol>
+  <li><strong>Open</strong> - automatic on the 3rd team handoff, or the owner clicks “Create swarm”. Progress: “Swarm Active”; timeline + notifications.</li>
+  <li><strong>Invite teams</strong> - auto: one staff rep per department; manual: the owner picks users.</li>
+  <li><strong>Shared checklist</strong> - case owner or support team creates tasks (title, description, assignee, department, <strong>deadline per task</strong>, required).</li>
+  <li><strong>Owners and deadline</strong> - each task has an assignee and its own deadline; the swarm itself has <strong>no single deadline field</strong>.</li>
+  <li><strong>Teams complete tasks</strong> - staff update <code>pending → in_progress → completed</code> (or <code>blocked</code>); completion % is computed from tasks.</li>
+  <li><strong>Reminders</strong> - the scheduler notifies assignees 24h before a deadline.</li>
+  <li><strong>Close swarm</strong> - <strong>case owner only</strong>; records closure notes and a timestamp. No auto-summary is generated (the plan expected one).</li>
+  <li>The case can be closed independently of the swarm.</li>
+</ol>
+
+<h3>What each team can see</h3>
+<ul>
+  <li>Reading a swarm requires the consent scope <code>swarm</code> for the support team's department (case owners always pass; the student passes on their own case).</li>
+  <li>Once a team has <code>swarm</code> consent it sees all tasks, members and activity - there is no per-task consent.</li>
+  <li>The student's Swarm tab is hidden from their tab bar in the UI, though the API allows the student to read their own swarm.</li>
+</ul>
+
+<h2>4. Roles and what each sees</h2>
+<table>
+  <tr><th style="width:14%">Role</th><th style="width:40%">Sees</th><th>Can do</th></tr>
+  <tr><td>Student</td><td>Own cases only; no internal notes; no priority/category/technical chips</td><td>Story, approve summary, consent (grant/withdraw), confirm slot, check-in</td></tr>
+  <tr><td>Case owner</td><td>All cases; full detail</td><td>Assign owner, edit case, create handoff/swarm, close case, review crisis flags</td></tr>
+  <tr><td>Support team</td><td>Only cases where their department has consent</td><td>Accept/reject handoffs, read consented sections, swarm tasks, priority/category chips</td></tr>
+  <tr><td>Referrer</td><td>Cases they created; overview + timeline only</td><td>Open a case with consent confirmed</td></tr>
+  <tr><td>System</td><td>-</td><td>Scheduler, crisis flags, automatic swarm</td></tr>
+</table>
+
+<h2>5. Demo click path (4 minutes)</h2>
+<p>All accounts use password <strong><code>DemoPass123!</code></strong>.</p>
+<table>
+  <tr><th style="width:12%">Time</th><th>Click path</th></tr>
+  <tr><td>0:00</td><td><code>/login</code> → <strong>Student</strong> demo button (<code>maya.student@</code>) → My progress → open “Coursework overload…”</td></tr>
+  <tr><td>0:30</td><td>Your story → show transcript + shared summary → <strong>Review &amp; approve</strong> → Approve &amp; share</td></tr>
+  <tr><td>1:10</td><td>Privacy and consent → <strong>+ Grant consent</strong> (all departments pre-selected) → Grant → open <strong>Who viewed this case</strong></td></tr>
+  <tr><td>1:50</td><td>Handoffs → <strong>Confirm slot</strong> (student one-tap confirmation)</td></tr>
+  <tr><td>2:00</td><td>Avatar menu → <strong>Switch demo role → Case owner</strong> (<code>olivia.owner@</code>)</td></tr>
+  <tr><td>2:15</td><td>Case queue → same case → Story &amp; Summary now visible; note the priority/category/provider chips only staff see</td></tr>
+  <tr><td>2:45</td><td>Switch to <strong>Housing</strong> (<code>housing.lead@</code>) → show a case they are not consented on is locked / 403</td></tr>
+  <tr><td>3:10</td><td>Switch back to Student → Privacy → untick a department → show the admin Story tab locks again (poll ≤10s or “Check again”)</td></tr>
+  <tr><td>3:30</td><td>As case owner: Crisis flags tab + Aarav's case Swarm tab (3 teams, auto-created swarm)</td></tr>
+</table>
+
+<h2>6. Who to ask / where the code lives</h2>
+<table>
+  <tr><th style="width:20%">Flow area</th><th style="width:62%">Code</th><th>Owner</th></tr>
+  <tr><td>Auth, roles, JWT</td><td><code>backend/app/services/auth_service.py</code>, <code>app/core/permissions.py</code>, <code>frontend/src/context/AuthContext.jsx</code></td><td>BE 1</td></tr>
+  <tr><td>Story capture, transcript</td><td><code>frontend/src/pages/case/StoryTab.jsx</code>, <code>backend/app/services/story_service.py</code>, <code>transcription_service.py</code>, <code>integrations/transcription/mock.py</code></td><td>FE 1, BE 2</td></tr>
+  <tr><td>Summary generate/approve</td><td><code>backend/app/services/summary_service.py</code>, <code>integrations/llm/mock.py</code>, <code>StoryTab.jsx</code></td><td>BE 2</td></tr>
+  <tr><td>Consent + view log</td><td><code>backend/app/services/consent_service.py</code>, <code>api/routes/consent.py</code>, <code>frontend/src/pages/case/ConsentTab.jsx</code></td><td>BE 1, FE 2</td></tr>
+  <tr><td>Routing + warm handoff</td><td><code>routing_service.py</code>, <code>handoff_service.py</code>, <code>OverviewTab.jsx</code>, <code>HandoffTab.jsx</code></td><td>BE 2, FE 2</td></tr>
+  <tr><td>48h escalation</td><td><code>backend/app/tasks/scheduler.py</code>, <code>handoff_service.escalate_overdue_handoffs</code></td><td>BE 2</td></tr>
+  <tr><td>Swarm</td><td><code>backend/app/services/swarm_service.py</code>, <code>api/routes/swarms.py</code>, <code>frontend/src/pages/case/SwarmTab.jsx</code></td><td>BE 1, FE 1</td></tr>
+  <tr><td>Crisis safeguard</td><td><code>backend/app/services/crisis_service.py</code>, <code>frontend/src/pages/case/CrisisTab.jsx</code></td><td>BE 2, FE 2</td></tr>
+  <tr><td>Progress tracker</td><td><code>progress_service.py</code>, <code>api/routes/workflows.py</code>, <code>ProgressTab.jsx</code></td><td>BE 1</td></tr>
+  <tr><td>Shells / navigation</td><td><code>frontend/src/components/shells.jsx</code>, <code>AppShell.jsx</code></td><td>FE 1</td></tr>
+  <tr><td>Seed data, tests, docs</td><td><code>backend/seed.py</code>, <code>seed_demo_case.py</code>, <code>backend/tests/</code>, <code>README.md</code></td><td>TESTER, DOCUMENTATOR</td></tr>
+</table>
+
+<h2>7. Plan vs app</h2>
+<ol>
+  <li><strong>Summary is a mock, not an LLM.</strong> <code>MockSummarizationProvider</code> does keyword-based extractive summarisation of the student's text. The approved summary in the seeded demo case was hand-written, not generated.</li>
+  <li><strong>Transcription is a mock.</strong> Uploaded media gets a canned paragraph unless a <code>.txt</code> sidecar or <code>transcript_override</code> is supplied. Video is never really transcribed.</li>
+  <li><strong>Case order differs.</strong> The seed opens the case first (as a referrer), then the story; the plan said summary → case opens. Both orders work in the app.</li>
+  <li><strong>Swarm trigger is team-based, not need-based.</strong> Auto-creation counts distinct <em>handoff departments</em> (3+), not tagged needs. Keyword routing only suggests a swarm. Manual creation is also allowed.</li>
+  <li><strong>48h escalation is real but slow to demo.</strong> It runs in-process every 60s while the server is up and is tested with a backdated deadline / <code>POST /system/run-escalations</code>; there is no “force escalate” button.</li>
+  <li><strong>Progress bar is 9 fixed stages, order-independent.</strong> The 5-step path in the student header is a separate client-side mapping and jumps to “Case opened” from early stages.</li>
+  <li><strong>Swarm close has no auto-summary</strong>, and there is no swarm-level deadline (deadlines are per task).</li>
+  <li><strong>Consent enforcement is API-level for support teams, but case owners always pass</strong> in <code>enforce_access</code>; the admin Story tab lock is enforced by the frontend. The view log covers 8 read paths (case, timeline, story, transcript, summary, handoffs, swarm, progress) but not lists, consent records, crisis flags or writes.</li>
+  <li><strong>Bug:</strong> the Close case button is shown to support team members, but the backend only allows case owners → 403.</li>
+  <li><strong>Crisis</strong> is an 8-keyword substring scan, explicitly non-diagnostic; students cannot see their own flag. <strong>Priority</strong> has no automatic suggestion; the “human confirms” step is a checkbox when an owner sets High/Urgent.</li>
+  <li><strong>“Role switcher” is demo-account switching</strong>, not a permission preview. <strong>Aarav and Maya both exist</strong>; the brief's persona was Aarav, the original seed was Maya.</li>
+  <li><strong>Notifications</strong> are database rows + toasts; email is a console stub.</li>
+</ol>
+
+<h2>8. Copy-paste summary (10 lines)</h2>
+<pre>
+OneStory: consent-based joined-up case management (React+Vite / FastAPI+SQLite, synthetic data).
+Case flow: open case -> story (video/voice/text) -> transcript -> summary -> STUDENT approves -> STUDENT grants consent (per dept + section) -> routing -> warm handoff -> student confirms slot -> team accepts or 48h escalation -> support -> close with closure summary -> check-in can reopen.
+Swarm: auto-created when 3+ distinct handoff departments exist (or manually by case owner); shared task list with owners and per-task deadlines; case owner closes it (no auto-summary).
+Crisis: keyword scan routes to a human; never diagnoses.
+Roles: student, referrer, case_owner, support_team, system.
+Mocked: transcription, LLM summary, calendar slots, email notifications.
+Known bug: support team sees "Close case" but backend returns 403.
+Demo accounts (password DemoPass123!): maya.student@ / olivia.owner@ / coun.lead@ / finaid.lead@ / housing.lead@ onestory.edu.
+Switch roles from the avatar menu -> "Switch demo role".
+Docs: README.md (backend + frontend); this doc lists all flows and owners.
+</pre>
+
+<p class="footer">OneStory · joined-up case management · teammate doc · all data synthetic</p>
+</body>
+</html>
