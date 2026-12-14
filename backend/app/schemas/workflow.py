@@ -15,6 +15,11 @@ class ProgressEventResponse(BaseModel):
     created_at: datetime
 
 
+class ProgressStageStatus(BaseModel):
+    stage: str
+    completed: bool
+
+
 class ProgressTrackerResponse(BaseModel):
     case_id: str
     case_number: str
@@ -23,6 +28,7 @@ class ProgressTrackerResponse(BaseModel):
     progress_percentage: float
     completed_stages: int
     total_stages: int
+    stages: List[ProgressStageStatus] = []
     events: List[ProgressEventResponse]
 
 

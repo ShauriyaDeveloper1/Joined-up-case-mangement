@@ -15,6 +15,8 @@ from app.database.models.case import (
     CaseTimeline,
 )
 from app.database.models.consent import ConsentPermission, ConsentRecord, ConsentScope, ConsentStatus
+from app.database.models.handoff import Handoff, HandoffStatus
+from app.database.models.swarm import Swarm, SwarmTaskStatus
 from app.database.models.user import User, UserRole
 from app.database.models.workflow import ProgressStage
 from app.schemas.case import (
@@ -358,6 +360,35 @@ class CaseService:
         case.follow_up_date = data.follow_up_date
         case.closed_at = datetime.now(timezone.utc)
 
+        # Auto-generated closure summary, built from what actually happened on the case
+        accepted_teams = {
+            h.receiving_department_id
+            for h in db.scalars(select(Handoff).where(Handoff.case_id == case.id)).all()
+            if h.status == HandoffStatus.ACCEPTED
+        }
+        swarm = db.scalar(select(Swarm).where(Swarm.case_id == case.id))
+        tasks_total = len(swarm.tasks) if swarm else 0
+        tasks_done = (
+            sum(1 for t in swarm.tasks if t.status == SwarmTaskStatus.COMPLETED) if swarm else 0
+        )
+        closure_summary = " ".join(
+            [
+                f"Closure summary: {data.closure_reason}.",
+                (
+                    "Your case owner coordinated your support"
+                    if not accepted_teams
+                    else f"{len(accepted_teams)} support team"
+                    + ("" if len(accepted_teams) == 1 else "s")
+                    + " worked with you"
+                )
+                + (f" on {tasks_total} shared tasks, {tasks_done} completed" if swarm else "")
+                + ".",
+                "A follow-up check-in is scheduled."
+                if data.follow_up_date
+                else "The student will be offered a follow-up check-in.",
+            ]
+        )
+
         progress_service.record_stage(
             db,
             case,
@@ -375,13 +406,22 @@ class CaseService:
                 is_internal=False,
             )
         )
+        db.add(
+            CaseTimeline(
+                case_id=case.id,
+                actor_id=None,
+                event_type="closure_summary",
+                summary=closure_summary,
+                is_internal=False,
+            )
+        )
         notification_service.notify(
             db=db,
             user_id=case.student_id,
             case_id=case.id,
             event_type="case_closed",
             title=f"Case {case.case_number} Closed",
-            message=f"Your case has been closed. Reason: {data.closure_reason}",
+            message=closure_summary,
         )
         db.commit()
         db.refresh(case)
@@ -443,7 +483,7 @@ class CaseService:
             raise ForbiddenError("Not authorized to submit a check-in")
 
         reopened = False
-        if case.status == CaseStatus.CLOSED and data.needs_more_support:
+        if case.status == CaseStatus.CLOSED and (data.needs_more_support or not data.feeling_better):
             case.status = CaseStatus.OPEN
             case.closed_at = None
             reopened = True

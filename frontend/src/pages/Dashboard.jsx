@@ -238,9 +238,14 @@ function StaffDashboard() {
           <SectionTitle
             title={isStudent ? "Your recent cases" : "Recent cases"}
             action={
-              <Link to="/cases" className="text-sm font-semibold text-primary hover:underline">
-                View all
-              </Link>
+              <div className="flex items-center gap-3">
+                <Link to="/cases?new=1" className="text-sm font-semibold text-primary hover:underline">
+                  + New case
+                </Link>
+                <Link to="/cases" className="text-sm font-semibold text-primary hover:underline">
+                  View all
+                </Link>
+              </div>
             }
           />
           {list.length === 0 ? (

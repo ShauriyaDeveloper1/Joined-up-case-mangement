@@ -49,7 +49,7 @@ export default function OverviewTab({ caseData, refreshCase, user, isStudent }) 
         needs_more_support: checkIn.needs_more_support,
         notes: checkIn.notes.trim() || null,
       });
-      push("Thanks for checking in ", "success");
+      push("Thanks for checking in.", "success");
       setCheckIn({ feeling_better: true, needs_more_support: false, notes: "" });
       refreshCase();
     } catch (err) {
@@ -59,7 +59,8 @@ export default function OverviewTab({ caseData, refreshCase, user, isStudent }) 
     }
   }
 
-  const canCheckIn = isStudent || user?.role === "case_owner";
+  const canCheckIn =
+    (isStudent || user?.role === "case_owner") && caseData.status !== "closed";
 
   return (
     <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
@@ -231,7 +232,7 @@ export default function OverviewTab({ caseData, refreshCase, user, isStudent }) 
                 <span className="text-sm text-slate-600">
                   I need more support right now
                   <span className="mt-0.5 block text-xs text-slate-400">
-                    Reopens the case if it was closed.
+                    Your case owner sees this right away.
                   </span>
                 </span>
               </label>

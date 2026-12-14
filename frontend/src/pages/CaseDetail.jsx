@@ -358,8 +358,7 @@ function nextStepFor(caseData, activeConsent) {
   if (caseData.status === "closed") {
     return {
       title: "Your case is closed.",
-      body: "We'll check in soon. You can send a check-in any time.",
-      action: { label: "Send a check-in", href: "/check-ins" },
+      body: "Nothing is needed from you right now. We'll check in soon.",
     };
   }
   if (!activeConsent) {
@@ -614,7 +613,7 @@ export default function CaseDetail() {
         )}
         {tab === "story" &&
           (isStudent || activeConsent ? (
-            <StoryTab caseData={caseData} isStudent={isStudent} />
+            <StoryTab caseData={caseData} isStudent={isStudent} role={user?.role} />
           ) : (
             <LockedStory onRefresh={consentQ.reload} />
           ))}

@@ -38,6 +38,8 @@ class ConsentService:
         for prev in prev_records:
             prev.status = ConsentStatus.WITHDRAWN
             prev.withdrawn_at = datetime.now(timezone.utc)
+            for perm in prev.permissions:
+                perm.is_granted = False
 
         record = ConsentRecord(
             case_id=case.id,
